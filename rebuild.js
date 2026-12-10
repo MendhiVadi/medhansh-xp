@@ -280,8 +280,8 @@
       "      allow update, delete: if false;",
       "    }"] },
     otp: { title: "api/otp.js", tag: "serverless", kind: "code", lines: [
-      "// POST -> emails a random 4-digit code",
-      "import { mailer, send, issue, throttled } from './_mail.js';",
+      "// POST -> Firebase emails a sign-in link",
+      "import { firebase, send, throttled } from './_mail.js';",
       "",
       "export default async function handler(req, res) {",
       "  if (req.method !== 'POST') return send(res, 405, {});",
@@ -289,13 +289,12 @@
       "  if (!EMAIL.test(email)) return send(res, 400, {});",
       "  if (throttled(req, 'otp', 5, 15 * 60 * 1000))",
       "    return send(res, 429, { error: 'Slow down.' });",
-      "  const { code, token } = issue(email);",
-      "  await mailer().sendMail({ to: email, subject: `${code} is your code` });",
-      "  return send(res, 200, { token });",
+      "  await firebase('sendOobCode', { requestType: 'EMAIL_SIGNIN', email, continueUrl });",
+      "  return send(res, 200, { ok: true });",
       "}"] },
     db: { title: "FIRESTORE", tag: "resume-41921", kind: "db", lines: [
       ["shared/notepad", "read · write", 1], ["tasks", "validated", 38], ["pictures", "add · delete", 12], ["scores", "add-only", 214],
-      ["board", "add-only", 57], ["stats", "+1 max", 6], ["otp", "5 attempts", 19], ["limits", "hashed keys", 44]] },
+      ["board", "add-only", 57], ["verify", "id-keyed", 3], ["limits", "hashed keys", 44]] },
     deploy: { title: "VERCEL EDGE", tag: "18 regions", kind: "term", lines: [
       "C:\\medhansh-xp> vercel deploy --prod",
       "Vercel CLI 59.11.2",
@@ -310,7 +309,7 @@
   };
   // the small back-end pieces drawn as blueprint boxes
   const BE = {
-    mail: { t: "GMAIL SMTP", tag: "outbound", lines: [["otp", "4 digits"], ["contact", "→ inbox"], ["rate limit", "on"]] },
+    mail: { t: "GMAIL SMTP", tag: "outbound", lines: [["verify", "email link"], ["contact", "→ inbox"], ["rate limit", "on"]] },
   };
   // the front end, built on top of it
   const FE = {

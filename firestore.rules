@@ -54,16 +54,6 @@ service cloud.firestore {
         && request.resource.data.createdAt is int;
     }
 
-    // One-time-code attempt counters, written by api/contact (keyed by a hash of the code token).
-    // Counters can only go up by one, a used code can never be un-used, and nothing can be deleted.
-    match /otp/{id} {
-      allow get: if true;
-      allow create: if request.resource.data.keys().hasOnly(['n', 'used', 'exp'])
-        && request.resource.data.n == 1 && request.resource.data.used == false && request.resource.data.exp is int;
-      allow update: if request.resource.data.keys().hasOnly(['n', 'used', 'exp']) && request.resource.data.exp == resource.data.exp
-        && ((request.resource.data.n == resource.data.n + 1 && request.resource.data.used == resource.data.used)
-          || (request.resource.data.n == resource.data.n && resource.data.used == false && request.resource.data.used == true));
-    }
 
     // Rate-limit counters, written by the serverless functions (keyed hashes, so no address is stored): +1 at a time, nothing else
     match /limits/{id} {
@@ -71,19 +61,6 @@ service cloud.firestore {
       allow create: if request.resource.data.keys().hasOnly(['n', 'exp']) && request.resource.data.n == 1 && request.resource.data.exp is int;
       allow update: if request.resource.data.keys().hasOnly(['n', 'exp']) && request.resource.data.exp == resource.data.exp
         && request.resource.data.n == resource.data.n + 1;
-    }
-
-    // Visit counters: stats/site and stats/d-YYYY-MM-DD; each write can add at most 1 view and 1 visitor
-    match /stats/{id} {
-      allow read: if true;
-      allow create: if id.matches('^(site|d-[0-9]{4}-[0-9]{2}-[0-9]{2})$')
-        && request.resource.data.keys().hasOnly(['views', 'visitors'])
-        && request.resource.data.views is int && request.resource.data.visitors is int
-        && request.resource.data.views in [0, 1] && request.resource.data.visitors in [0, 1];
-      allow update: if request.resource.data.keys().hasOnly(['views', 'visitors'])
-        && request.resource.data.views is int && request.resource.data.visitors is int
-        && request.resource.data.views - resource.data.views in [0, 1]
-        && request.resource.data.visitors - resource.data.visitors in [0, 1];
     }
 
     // Open message board: anyone can post (no sign-in), nobody can edit or delete from the site

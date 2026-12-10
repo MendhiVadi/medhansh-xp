@@ -3,29 +3,30 @@ const ROOT = process.argv[2].split("\\").join("/");
 process.env.GMAIL_USER = "a@example.com"; process.env.GMAIL_APP_PASSWORD = "x";
 const url = (p) => pathToFileURL(ROOT + "/" + p).href;
 const realFetch = globalThis.fetch;
-const store = new Map();
-globalThis.fetch = async (u, opt = {}) => {
-  const id = String(u).split("/otp/")[1].split("?")[0];
-  if (!opt.method) return store.has(id) ? { status: 200, ok: true, json: async () => ({ fields: store.get(id), updateTime: "t" }) } : { status: 404, ok: false };
-  store.set(id, JSON.parse(opt.body).fields); return { status: 200, ok: true };
-};
 const M = await import(url("api/_mail.js"));
 const ok = (n, c) => console.log((c ? "PASS " : "FAIL ") + n);
-const m = { via: "email", phone: "", subject: "s", message: "hello" };
-const { code, token } = M.issue("a@b.com", M.digest(m));
-const wrong = String((+code + 1) % 10000).padStart(4, "0");
-ok("right code verifies", M.verify(token, "a@b.com", code, M.digest(m)) === null);
-ok("suffix token rejected by verify", M.verify(token + ".1", "a@b.com", code, M.digest(m)) !== null);
-ok("suffix token rejected by claim", !!(await M.claimAttempt(token + ".1")).error);
-let n = 0; for (let i = 0; i < 7; i++) if (!(await M.claimAttempt(token)).error) n++;
-ok("only 5 attempts for one code, got " + n, n === 5);
-const { token: t2 } = M.issue("a@b.com", M.digest(m));
-const macVariant = t2.split(".")[0] + ".AAAA";
-await M.claimAttempt(t2); await M.claimAttempt(macVariant);
-const cnt = [...store.values()].at(-1).n.integerValue;
-ok("mac variant shares the same counter (n=" + cnt + ")", cnt === "2");
-ok("wrong code rejected", M.verify(token, "a@b.com", wrong, M.digest(m)) !== null);
+ok("EMAIL accepts and rejects", M.EMAIL.test("a@b.co") && !M.EMAIL.test("a@b") && !M.EMAIL.test("a b@c.com"));
+ok("str trims and caps", M.str("  hello  ", 3) === "hel" && M.str(5, 3) === "");
 ok("limited() caps", (() => { let b = false; for (let i = 0; i < 4; i++) b = M.limited("k", 3, 1000); return b; })());
+ok("siteOrigin picks http for localhost", M.siteOrigin({ headers: { host: "localhost:3000" } }) === "http://localhost:3000" && M.siteOrigin({ headers: { host: "x.vercel.app" } }) === "https://x.vercel.app");
+{ // Firebase calls: success returns the JSON, an error becomes a thrown message
+  globalThis.fetch = async (u) => String(u).includes("sendOobCode") ? { ok: true, json: async () => ({ email: "a@b.co" }) } : { ok: false, status: 400, json: async () => ({ error: { message: "INVALID_ID_TOKEN" } }) };
+  ok("firebase() returns the response", (await M.firebase("sendOobCode", {}, "https://x")).email === "a@b.co");
+  ok("firebase() throws Firebase's message", await M.firebase("lookup", {}, "https://x").then(() => false, (e) => e.message === "INVALID_ID_TOKEN"));
+}
+// the contact function accepts a message only for an email Firebase says is verified
+{
+  process.env.GMAIL_USER = "o@example.com"; process.env.GMAIL_APP_PASSWORD = "x";
+  let user = { email: "V@b.com", emailVerified: true };
+  globalThis.fetch = async (u) => String(u).includes("accounts:lookup") ? { ok: true, json: async () => ({ users: [user] }) } : { ok: false, status: 500, json: async () => ({}) };
+  const C = (await import(url("api/contact.js"))).default;
+  const run = (b) => new Promise((done) => C({ method: "POST", headers: { host: "x.vercel.app", "x-forwarded-for": "9." + Math.random() }, body: b }, { setHeader() {}, status(c) { return { json: (j) => done({ c, j }) }; } }));
+  const d = { name: "S", email: "v@b.com", subject: "hi", message: "hello there", idToken: "t", website: "" };
+  ok("other email than the verified one is refused", (await run({ ...d, email: "other@b.com" })).j.reverify === true);
+  user = { email: "v@b.com", emailVerified: false };
+  ok("unverified email is refused", (await run(d)).j.reverify === true);
+  ok("missing fields are rejected before Firebase", (await run({ ...d, name: "" })).c === 400);
+}
 // nodemailer upgrade: address handling and a real message build
 const { createRequire } = await import("node:module"); const nm = createRequire(ROOT + "/x.js")("nodemailer");
 const tr = nm.createTransport({ jsonTransport: true });

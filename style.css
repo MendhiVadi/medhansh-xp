@@ -647,12 +647,11 @@ button { font: inherit; }
 
 .cell.mark { color: #000080; font-weight: bold; }
 
-/* contact: steps, reach-by choice, code entry */
+/* contact: steps and the verification box */
 .cstep { display: flex; align-items: center; gap: 6px; color: #888; font-size: 11px; }
 .cstep b { width: 18px; height: 18px; border-radius: 50%; background: #d6dff7; color: #215dc6; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; }
 .cstep b.on { background: #316ac5; color: #fff; }
 .ccode { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px 8px; background: #ffffe1; border: 1px solid #e0d68a; }
-.ccode input { width: 76px; text-align: center; font: bold 18px "Lucida Console", monospace; letter-spacing: 6px; }
 
 /* Control Panel, Run, Search, sounds */
 .cp-h { margin: 0 0 10px; font: bold 14px Trebuchet MS, Tahoma, sans-serif; color: #215dc6; }
@@ -728,19 +727,6 @@ button { font: inherit; }
 .mb-msg p { margin: 3px 0 0; font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .board-tab { position: absolute; right: 0; top: 40%; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 5px; border: 1px solid #0831d9; border-right: 0; border-radius: 6px 0 0 6px; background: linear-gradient(90deg, #2463e4, #5a9cff); color: #fff; cursor: pointer; font: bold 11px Tahoma, sans-serif; writing-mode: vertical-rl; }
 .board-tab svg { width: 18px; height: 18px; }
-/* ---------- site statistics ---------- */
-.statwin { padding: 12px 14px; background: #fff; height: 100%; overflow: auto; }
-.stat-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)); gap: 8px; }
-.stat-cards div { border: 1px solid #c9d8ee; border-radius: 4px; padding: 8px; background: linear-gradient(#f4f7fd, #e5edfa); }
-.stat-cards b { display: block; font: bold 22px Trebuchet MS, Tahoma, sans-serif; color: #0a246a; }
-.stat-cards span { color: #555; font-size: 11px; }
-.statwin h4 { margin: 14px 0 6px; color: #215dc6; }
-.stat-chart { display: flex; align-items: flex-end; gap: 4px; height: 150px; padding: 6px 4px 18px; border: 1px solid #c9d8ee; border-radius: 4px; background: repeating-linear-gradient(#fff 0 29px, #eef3fc 29px 30px); }
-.stat-chart .bar { flex: 1; height: 100%; position: relative; display: flex; align-items: flex-end; justify-content: center; }
-.stat-chart .bar i { position: absolute; bottom: 0; left: 10%; right: 10%; background: linear-gradient(#5a9cff, #1e5fcf); border-radius: 2px 2px 0 0; min-height: 1px; }
-.stat-chart .bar em { position: absolute; bottom: 0; left: 30%; right: 30%; background: #f2a900; border-radius: 2px 2px 0 0; }
-.stat-chart small { position: absolute; bottom: -16px; font-size: 10px; color: #666; }
-
 /* ---------- Paint tool box (XP style) ---------- */
 .paint-tools { width: 62px; padding: 4px 3px; display: flex; flex-direction: column; gap: 6px; align-items: center; background: #ece9d8; border-right: 1px solid #aca899; overflow-y: auto; }
 .paint-tools .pt-grid { display: grid; grid-template-columns: 26px 26px; gap: 1px; }
@@ -981,3 +967,5 @@ html.busy, html.busy * { cursor: var(--cur-busy) !important; }
 .about-now li { margin-bottom: 4px; }
 .about-chips { display: flex; flex-wrap: wrap; gap: 5px; }
 .about-chips span { background: #e8f0fc; border: 1px solid #b9ccee; color: #0a3f9a; border-radius: 10px; padding: 2px 7px; font-size: 11px; white-space: nowrap; }
+.yap-emoji { font-size: 13px; text-decoration: none; margin-left: 2px; }
+a.yap-emoji:hover { filter: brightness(1.15); }

@@ -11,23 +11,23 @@ window.PROFILE = {
   location: "Navi Mumbai, Maharashtra, India",
   hostname: "MK-PC",
   tagline: "Computer science, machine learning and data analytics, with an out-of-the-box approach.",
-  summary: "AI/ML-focused computer science student at VIT Bhopal and founder of Yap-less. Builds production systems (a secure WhatsApp automation platform deployed at KC Degree College), autonomous-driving agents in CARLA, real-time computer vision and research on news sentiment and stock prediction. Seeking research, programming and data analysis internships.",
+  summary: "Sophomore at VIT Bhopal with a focused interest in computer science, machine learning and data analytics. Proven out of the box thinker with a track record of applying unique perspectives to complex problems. Seeking to contribute research, programming assistance, and data analysis skills to a professional internship or collaborative project.",
   bio: [
     "Hi! I'm Medhansh, a computer science sophomore at VIT Bhopal. I like taking machine learning and data analytics out of the notebook and into things people can actually use.",
-    "I founded Yap-less and build production software alongside my degree: a secure WhatsApp automation platform now running at KC Degree College, a self-driving agent in the CARLA simulator, real-time computer vision tools, and research on whether news sentiment improves stock prediction.",
+    "I founded Yap-less and build production software alongside my degree: a secure WhatsApp automation platform now running at KC Degree College, a self-driving agent in the CARLA simulator, real-time computer vision tools, and an unpublished research paper on CARLA.",
     "I'm looking for research, programming and data analysis internships, and for people to build interesting things with."
   ],
   // the four tiles at the top of About Me; each opens its href in a new tab, or its project in My Projects
   highlights: [
     { v: "B.Tech CS", l: "VIT Bhopal, 2025 - 2029", href: "https://www.linkedin.com/in/medhansh-khattar-635271366" },
     { v: "Yap-less", l: "Founder & CEO", href: "https://yaples.in" },
-    { v: "Research paper", l: "Autonomous driving in CARLA", project: "Autonomous Driving Agent" },   // opens that project in My Projects; or give an href
-    { v: "QR samVITya", l: "samVITya '26, VIT Bhopal", href: "" }   // TODO: add the link
+    { v: "Research paper", l: "Autonomous driving in CARLA", href: "https://www.overleaf.com/project/6abdfffdb8bbda3baf847d10" },
+    { v: "QR samVITya", l: "samVITya '26, VIT Bhopal", href: "https://samvitya.ticketing-web.workers.dev/" }
   ],
   focus: ["Machine & deep learning", "Computer vision", "Autonomous driving agents", "Data analysis & visualization", "Secure full-stack apps"],
   education: [
     { school: "VIT Bhopal University", degree: "B.Tech, Computer Science", years: "Aug 2025 - Jul 2029", detail: "Expected CGPA: 8.5 - 9 · Bhopal, Madhya Pradesh",
-      points: ["Coursework: Coding logic & languages; Machine & Deep Learning; Calculus, Probability, Statistics & Advanced Linear Algebra; Data Science, Data Visualization & Agentic AI",
+      points: ["Coursework: Coding logic and architecture; Machine learning & applicable mathematics; Data Science, Data Visualization and Agentic AI",
                "Executive Member - VITB Model UN Club", "Executive Member - VITB Eureka Research Club"] },
     { school: "Apeejay School Nerul", degree: "PCM + Economics (CBSE)", years: "Apr 2022 - Jun 2025", detail: "Navi Mumbai, Maharashtra",
       points: ["Deputy Opposition Leader - Youth Parliament (2024)", "Debate Team (2024)"] }
@@ -38,14 +38,13 @@ window.PROFILE = {
     { title: "Freelance Software Engineer", org: "Security'26 & Yap-less", location: "Churchgate, Mumbai", years: "Jun 2026 - Present",
       points: [
         "Developed a secure WhatsApp automation system on the Meta WhatsApp Cloud API for personalized notifications, reminders and appointment updates.",
-        "Built web platform features including user authentication, account management and role-based access control.",
-        "Designed a Firebase-backed backend to secure confidential user information and store real-time data.",
-        "Integrated Vercel, Cloudflare, Firebase and WhatsApp APIs for reliable data synchronization.",
-        "Deployed the platform for use by KC Degree College, Mumbai; further client discussions underway.",
-        "Leading its evolution into a subscription-based appointment-scheduling agent for healthcare providers and local businesses."
+        "Integrated web platform features including user authentication and role-based access control.",
+        "Integrated and connected across Vercel, Cloudflare, Firebase and the WhatsApp API.",
+        "Successfully deployed for commercial and educational use for KC Degree College, Mumbai and more local private institutes.",
+        "Leading the way for platform development into a subscription-based appointment-scheduling tool currently in use by local healthcare providers and upcoming businesses."
       ] },
-    { title: "Research Paper (in progress)", org: "Independent research", location: "Vashi, Navi Mumbai", years: "Jul 2026 - Present",
-      points: ["Does News Sentiment Improve Stock Prediction? A comparative study using FinBERT and machine learning models for sentiment analysis on stock prices."] }
+    { title: "Research Paper (not published)", org: "Independent research", location: "Vashi, Navi Mumbai", years: "Jul 2026 - Oct 2026",
+      points: ["Research on autonomous driving in the CARLA simulator."] }
   ],
   achievements: [
     "99.8 percentile (Rank under 600) - MH-CET state entrance examination (2025)",
@@ -59,7 +58,8 @@ window.PROFILE = {
   certifications: [
     "VITyarthi: Fundamentals of AI-ML · Digital Literacy · Fundamentals of Python · Programming in Java (in progress)",
     "Coursera: Deep Learning Specialization - Andrew Ng (in progress) · Data Science Specialization - IBM (in progress)",
-    "9 certifications in Quantitative Finance, Algorithmic Trading & Financial Markets"
+    "9 certifications in Quantitative Finance, Algorithmic Trading & Financial Markets",
+    "MIT OpenCourseWare & Stanford Online courses (in line with the college curriculum)"
   ],
   languages: ["Hindi (native)", "English (proficient)", "French (oral proficiency)"],
   skills: {

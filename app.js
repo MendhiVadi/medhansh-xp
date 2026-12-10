@@ -335,7 +335,7 @@
     };
     app.render(el.querySelector(".wbody"), ctx);
     if (app.dialog) fitWin(el); // its height is only known once rendered
-    else if (!fixedSize) { requestAnimationFrame(() => growToContent(el)); setTimeout(() => growToContent(el), 400); } // again once async content (projects, stats, scores) is in
+    else if (!fixedSize) { requestAnimationFrame(() => growToContent(el)); setTimeout(() => growToContent(el), 400); } // again once async content (projects, scores) is in
     // any menubar without its own handlers still gets working File / View / Help menus
     el.querySelectorAll(".menubar:not([data-wired])").forEach((mb) => wireMenu(mb, defaultMenus(app, ctx)));
     applyOrder(el, key);
@@ -599,9 +599,10 @@
     return body.querySelector(".inner");
   };
   const taskPane = (sections) => `<div class="taskpane">${sections.map(([h, items]) => `<div class="tp-box"><h4>${h}</h4><div>${items}</div></div>`).join("")}</div>`;
+  // "Yap-less" as plain text with a small emoji beside it; the emoji is the link
   const yap = (label = "Yap-less") => links.yapless
-    ? `<a href="${esc(links.yapless)}" target="_blank" rel="noopener">${I.yapless}${esc(label)}</a>`
-    : `<a href="#" data-soon="Yap-less" title="Website coming soon">${I.yapless}${esc(label)} <small class="muted">(coming soon)</small></a>`;
+    ? `${esc(label)} <a class="yap-emoji" href="${esc(links.yapless)}" target="_blank" rel="noopener" title="Visit Yap-less" aria-label="Visit the Yap-less website">💬</a>`
+    : `${esc(label)} <span class="yap-emoji" title="Website coming soon">💬</span> <small class="muted">(coming soon)</small>`;
   const ext = (href, label, icon) => !href ? "" : `<a href="${esc(href)}" target="_blank" rel="noopener">${icon ? I[icon] : ""}${esc(label)}</a>`;
   const appLink = (id, label) => `<button class="link" data-open="${id}">${I[APPS[id].icon]}${esc(label)}</button>`;
   document.addEventListener("click", (e) => {
@@ -1684,7 +1685,6 @@ These parts of the desktop are public, so please don't put personal information 
 - Message Board and My Pictures: posts and uploads are shown to everyone, with the name you give. Anyone can delete a shared picture.
 - Game leaderboards: your score and the name you give are saved and shown to everyone.
 
-Site Statistics keeps only totals (page views and returning browsers), nothing about you.
 
 What stays in your browser
 --------------------------
@@ -2029,7 +2029,7 @@ Questions or requests: use the Contact Me app.
   const smFly = document.createElement("div"); smFly.id = "smProg"; smFly.className = "sm-fly hidden"; smFly.setAttribute("role", "menu"); $("#desktop").appendChild(smFly);
   const flyItem = (id) => `<li data-open="${id}" tabindex="-1" role="menuitem">${I[APPS[id].icon]}<span>${esc(DESK_LABEL[id] || APPS[id].title)}</span></li>`;
   const flyFolder = (name, ids) => `<li class="sm-folder" tabindex="-1" role="menuitem" aria-haspopup="true">${I.folder}<span>${name}</span><i class="sm-go">▶</i><ul role="menu">${ids.map(flyItem).join("")}</ul></li>`;
-  smFly.innerHTML = `<ul>${flyFolder("Accessories", ["calc", "cmd", "notepad", "paint", "taskmgr", "control", "display"])}${flyFolder("Games", GAME_IDS)}${["ie", "msn", "wmp", "contact", "about", "projects", "resume", "pictures", "calendar", "board", "stats", "help"].map(flyItem).join("")}</ul>`;
+  smFly.innerHTML = `<ul>${flyFolder("Accessories", ["calc", "cmd", "notepad", "paint", "taskmgr", "control", "display"])}${flyFolder("Games", GAME_IDS)}${["ie", "msn", "wmp", "contact", "about", "projects", "resume", "pictures", "calendar", "board", "help"].map(flyItem).join("")}</ul>`;
   const showFly = (on, focusFirst) => { smFly.classList.toggle("hidden", !on); $("#smAll").classList.toggle("on", on); if (!on) smFly.querySelectorAll(".open").forEach((x) => x.classList.remove("open")); else if (focusFirst) smFly.querySelector("li")?.focus(); };
   $("#smAll").addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") showFly(true); });
   sm.addEventListener("pointerover", (e) => { const li = e.target.closest("li"); if (e.pointerType === "mouse" && li && li.id !== "smAll") showFly(false); });

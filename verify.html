@@ -42,7 +42,7 @@
     if (!r.ok || !j.idToken) throw new Error(j.error?.message || "failed");
     handoff = true;
     const w = await fetch(`https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents/verify?documentId=${sid}&key=${KEY}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fields: { email: { stringValue: j.email }, idToken: { stringValue: j.idToken }, exp: { integerValue: String(Date.now() + 50 * 60 * 1000) } } }) });
-    if (!w.ok) throw new Error("handoff");
+    if (!w.ok) throw new Error("HANDOFF");
     show("✅", "Email verified", "You can close this tab. The Contact Me window you left open will unlock by itself so you can send your message.", true);
   } catch (e) {
     if (handoff) return show("⚠️", "Verified, but the contact window didn't get it", "Please go back to Contact Me and ask for a new verification email.", true);
