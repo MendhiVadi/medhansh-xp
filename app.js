@@ -26,7 +26,9 @@
   }, true);
 
   // Profile photo with initials fallback (if photo.jpg is missing the initials stay visible)
-  const avatar = (cls = "") => `<span class="avatar ${cls}">${esc(P.initials)}${P.photo ? `<img src="${esc(P.photo)}" alt="${esc(P.name)}" decoding="async" onerror="this.remove()">` : ""}</span>`;
+  // a photo that fails to load is removed so the initials show (a listener, not an inline handler: the CSP refuses those)
+  document.addEventListener("error", (e) => { if (e.target.matches?.(".avatar img")) e.target.remove(); }, true);
+  const avatar = (cls = "") => `<span class="avatar ${cls}">${esc(P.initials)}${P.photo ? `<img src="${esc(P.photo)}" alt="${esc(P.name)}" decoding="async">` : ""}</span>`;
 
   // Shared backend: Firestore, called straight from the browser over its REST API. Access is controlled by
   // firestore.rules (shared notepad, tasks, pictures, leaderboards, message board and visit counters). When it
@@ -1652,7 +1654,7 @@ This is my personal portfolio. I'm ${P.name}, based in India, and I'm responsibl
 
 The short version
 -----------------
-This site sets no cookies and has no ads or tracking. It counts visits with Vercel Web Analytics, which is cookie-free and anonymous. Websites shown inside the Microsoft Edge window may set their own cookies under their own policies.
+This site sets no cookies and has no ads or tracking. If Vercel Web Analytics is switched on for this site, it counts visits without cookies and without identifying you. Websites shown inside the Microsoft Edge window may set their own cookies under their own policies.
 
 What the Contact form collects
 ------------------------------

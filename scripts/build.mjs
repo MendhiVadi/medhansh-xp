@@ -11,8 +11,8 @@ const HOST = new URL(ORIGINAL).hostname;
 // this account's Vercel preview and project URLs all end in this
 const PREVIEW_SUFFIX = "-medhanshkhattar05-8450s-projects.vercel.app";
 const LOCAL = process.env.GUARD_LOCAL ? ["localhost", "127.0.0.1"] : [];
-const SCRIPTS = ["data.js", "icons.js", "sound.js", "app.js", "games.js", "extras.js", "rebuild.js", "rebuild-mk1.js"];
-const COPY = ["resume.pdf", "photo.jpg", "photo-full.jpg", "robots.txt", "404.html", "verify.html"];
+const SCRIPTS = ["data.js", "icons.js", "sound.js", "app.js", "games.js", "extras.js", "rebuild.js", "rebuild-mk1.js", "resume-view.js", "verify.js"];
+const COPY = ["resume.pdf", "photo.jpg", "photo-full.jpg", "robots.txt", "404.html"];
 const BANNER = "/*! Copyright (c) 2026 Medhansh Khattar. All rights reserved. Not licensed for copying, reuse or redistribution. */\n";
 
 // hashes rather than names, so searching a copy for the domain doesn't find the check
@@ -40,7 +40,7 @@ const deter = await min(`(function(){
 })();`, "js");
 
 const read = (f) => fs.readFileSync(f, "utf8");
-const version = createHash("sha256").update([...SCRIPTS, "style.css", "index.html", "resume.html", "scripts/build.mjs"].map(read).join("\0") + LOCAL).digest("hex").slice(0, 10);
+const version = createHash("sha256").update([...SCRIPTS, "style.css", "index.html", "resume.html", "verify.html", "scripts/build.mjs"].map(read).join("\0") + LOCAL).digest("hex").slice(0, 10);
 // assets are cached as immutable, so every build gets a new ?v= on its scripts and styles
 const stamp = (s) => s.replace(/(\.(?:js|css))\?v=\d+/g, `$1?v=${version}`);
 
@@ -50,6 +50,7 @@ for (const f of SCRIPTS) fs.writeFileSync(`${OUT}/${f}`, BANNER + guard + (f ===
 fs.writeFileSync(`${OUT}/style.css`, BANNER + (await min(read("style.css"), "css")));
 fs.writeFileSync(`${OUT}/index.html`, stamp(read("index.html")).replace(/<!--[\s\S]*?-->\s*/g, ""));
 fs.writeFileSync(`${OUT}/resume.html`, stamp(read("resume.html")));
+fs.writeFileSync(`${OUT}/verify.html`, stamp(read("verify.html")));
 for (const f of COPY) fs.copyFileSync(f, `${OUT}/${f}`);
 for (const d of ["pictures", "icons-xp"]) fs.cpSync(d, `${OUT}/${d}`, { recursive: true });
 console.log(`Built ${OUT}/ (v=${version}${LOCAL.length ? ", localhost allowed" : ""})`);
