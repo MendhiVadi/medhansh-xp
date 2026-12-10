@@ -1,6 +1,6 @@
-// POST { token, code, name, email, phone, via, subject, message, website }
-// Checks the 4-digit code, then emails the message to the site owner. "website" is a hidden honeypot field.
-import { foreign, configured, mailer, send, body, str, esc, EMAIL, PHONE, verify, digest, throttled, overLimit, visitor, claimAttempt, markUsed } from "./_mail.js";
+// POST { idToken, name, email, subject, message, website }
+// Checks the visitor's Firebase ID token (from the emailed link) matches the email, then emails the message to the site owner. "website" is a hidden honeypot field.
+import { foreign, configured, mailer, firebase, siteOrigin, send, body, str, esc, EMAIL, PHONE, throttled, overLimit, visitor } from "./_mail.js";
 
 export default async function handler(req, res) {
   if (req.method !== "POST") { res.setHeader("Allow", "POST"); return send(res, 405, { error: "Method not allowed" }); }
@@ -17,17 +17,17 @@ export default async function handler(req, res) {
   if (m.message.length < 5) errors.message = "Please write a message.";
   if (Object.keys(errors).length) return send(res, 400, { error: "Please fix the highlighted fields.", errors });
   if (throttled(req, "contact-verify", 8, 15 * 60 * 1000) || (await overLimit("contact-ip:" + visitor(req), 20, 3600000))) return send(res, 429, { error: "Too many attempts. Try again later." });
-  // every check costs one of the code's 5 attempts, and a code works only once
-  const claim = await claimAttempt(b.token).catch(() => ({ error: "Verification is busy. Please try again." }));
-  if (claim.error) return send(res, 400, { error: claim.error, errors: { code: claim.error } });
-  const bad = verify(b.token, m.email, str(String(b.code ?? ""), 4), digest(m));
-  if (bad) return send(res, 400, { error: bad, errors: { code: bad } });
-  if (!(await markUsed(claim).catch(() => false))) return send(res, 400, { error: "This code was already used. Send a new code.", errors: { code: 1 } });
+  // the visitor opened Firebase's emailed link, which gave them an ID token; it must be for exactly this address
+  let user;
+  try { user = (await firebase("lookup", { idToken: str(b.idToken, 4000) }, siteOrigin(req))).users?.[0]; } catch { user = null; }
+  if (!user?.emailVerified || String(user.email).toLowerCase() !== m.email.toLowerCase()) return send(res, 400, { error: "Your email isn't verified, or the link expired. Verify it again.", reverify: true });
+  // counted only once the address is proven, so nobody can use up someone else's allowance
+  if (await overLimit("contact-to:" + m.email.toLowerCase(), 5, 3600000)) return send(res, 429, { error: "Too many messages from this address. Try again later." });
   const reach = m.via === "phone" ? `Phone: ${m.phone} (preferred)\nEmail: ${m.email} (verified)` : `Email: ${m.email} (verified)${m.phone ? `\nPhone: ${m.phone}` : ""}`;
   try {
     await mailer().sendMail({
       from: `"Portfolio contact" <${process.env.GMAIL_USER}>`,
-      to: process.env.CONTACT_TO || process.env.GMAIL_USER,
+      to: EMAIL.test(process.env.CONTACT_TO || "") ? process.env.CONTACT_TO : process.env.GMAIL_USER,
       replyTo: { name: m.name, address: m.email },
       subject: `[Portfolio] ${m.subject}`,
       text: `${m.message}\n\n— ${m.name}\n${reach}\nPrefers: ${m.via}`,

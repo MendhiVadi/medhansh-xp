@@ -111,7 +111,7 @@ window.PROFILE = {
   // Firebase web config (public by design; firestore.rules controls access)
   firebase: { projectId: "resume-41921", apiKey: "AIzaSyAHb5rOYR0knifNMFUfh6RQZpvj4kkJu5M" },
   links: {
-    email: "medhanshkhattar.in@gmail.com",
+    email: "",
     github: "https://github.com/MendhiVadi",
     linkedin: "https://www.linkedin.com/in/medhansh-khattar-635271366",
     instagram: "https://www.instagram.com/mendhi_vadi/",   // opens in a new tab (Instagram refuses to be framed)

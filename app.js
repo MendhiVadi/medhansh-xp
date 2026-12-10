@@ -178,6 +178,9 @@
   };
 
   Object.assign(I, window.XPICONS || {}); // glossy Luna-style redraws from icons.js win over the flat fallbacks above
+  // classic Windows XP icon pictures (icons-xp/) replace the drawn ones where there is a matching original
+  const XPPNG = { computer: "my-computer", user: "user-accounts", folder: "folder-closed", project: "folder-closed", doc: "txt", privacy: "txt", resume: "wordpad", mail: "email", cmd: "command-prompt", mine: "minesweeper", msn: "msn-messenger", recycle: "recycle-bin-empty", notepad: "notepad", paint: "paint", help: "help-and-support", solitaire: "solitaire", games: "game-controller", display: "desktop", showdesk: "desktop", calc: "calculator", wmp: "windows-media-player-10", pictures: "my-pictures", taskmgr: "task-manager", control: "control-panel", search: "search", pinball: "pinball", spider: "spider-solitaire", stats: "performance" };
+  for (const [k, f] of Object.entries(XPPNG)) I[k] = `<svg viewBox="0 0 32 32"><image href="icons-xp/${f}.png" width="32" height="32"/></svg>`;
 
   // ---------------- Apps ----------------
   const links = P.links;
@@ -294,8 +297,8 @@
     el.className = "win";
     el.dataset.key = key;
     const dw = innerWidth, dh = innerHeight - 30;
-    // size windows relative to the screen so small laptop screens still fit them
-    const h = Math.round(Math.min(app.h || 200, dh * 0.9)), w = Math.round(Math.min(app.fitW ? app.fitW(h) : app.w || 300, dw * 0.92));
+    // size windows relative to the screen so small laptop screens still fit them (on a short screen 90% wastes room, so up to 24px short of it)
+    const h = Math.round(Math.min(app.h || 200, Math.max(dh * 0.9, dh - 24))), w = Math.round(Math.min(app.fitW ? app.fitW(h) : app.w || 300, dw * 0.92));
     const off = (cascade++ % 6) * 24;
     el.style.left = Math.round(Math.max(6, Math.min(dw - w - 6, (dw - w) / 2 + off - 60))) + "px";
     el.style.top = Math.round(Math.max(6, Math.min(dh - h - 6, (dh - h) / 2 + off - 50))) + "px";
@@ -348,6 +351,7 @@
     };
     app.render(el.querySelector(".wbody"), ctx);
     if (app.dialog) fitWin(el); // its height is only known once rendered
+    else if (!fixedSize) { requestAnimationFrame(() => growToContent(el)); setTimeout(() => growToContent(el), 400); } // again once async content (projects, stats, scores) is in
     // any menubar without its own handlers still gets working File / View / Help menus
     el.querySelectorAll(".menubar:not([data-wired])").forEach((mb) => wireMenu(mb, defaultMenus(app, ctx)));
     applyOrder(el, key);
@@ -367,7 +371,7 @@
     confirm: (t, h, ok) => confirmBox(t, h, ok),
     notify: (t, h, o) => notify(t, h, o),
     career: { read: () => Career.read(), record: (g, r) => Career.record(g, r), levelOf: (p) => Career.levelOf(p), rank: (l) => Career.rank(l) },
-    photos: [{ src: "photo-full.jpg?v=40", title: "Medhansh.jpg" }],
+    photos: [{ src: "photo-full.jpg?v=40", title: "Medhansh.jpg" }, { src: "pictures/deal_with_it.jpg", title: "deal_with_it.jpg" }, { src: "pictures/roblox_face.jpg", title: "roblox_face.jpg" }, { src: "pictures/blep.jpg", title: "blep.jpg" }, { src: "pictures/squint.jpg", title: "squint.jpg" }, { src: "pictures/blep_with_shades.jpg", title: "blep_with_shades.jpg" }, { src: "pictures/too_close.jpg", title: "too_close.jpg" }, { src: "pictures/street_cat.jpg", title: "street_cat.jpg" }, { src: "pictures/dramatic_entrance.jpg", title: "dramatic_entrance.jpg" }, { src: "pictures/bath_regrets.jpg", title: "bath_regrets.jpg" }, { src: "pictures/gym_bro.jpg", title: "gym_bro.jpg" }, { src: "pictures/bad_influence.jpg", title: "bad_influence.jpg" }, { src: "pictures/monday_morning.jpg", title: "monday_morning.jpg" }, { src: "pictures/bliss.jpg", title: "Bliss (Windows XP Wallpaper).jpg" }],
     // Shared data everyone sees. Games: sys.scores.submit(game, score, extra) / sys.scores.top(game, n, ascending)
     scores: { top: (g, n, asc) => Cloud.top(g, n, asc), submit: async (g, s, x) => { await askName(); return Cloud.submit(g, s, x); }, name: () => playerName(), askName },
     pictures: { list: () => Cloud.pictures(), data: (id) => Cloud.pictureData(id), add: async (t, d, w, h) => { await askName(); return Cloud.pictureAdd(t, d, w, h); }, remove: (id) => Cloud.pictureDelete(id) },
@@ -459,12 +463,27 @@
     const x = parseFloat(el.style.left) || 0, y = parseFloat(el.style.top) || 0;
     el.style.left = Math.round(Math.max(0, Math.min(dw - w, x))) + "px"; el.style.top = Math.round(Math.max(0, Math.min(dh - h, y))) + "px";
   }
+  // A window that opens a little too short for what it shows grows to fit, so a few pixels of overflow never bring up a scrollbar
+  // that hides the top or bottom of the content. Long documents keep their size and scroll; a window never grows past the screen.
+  function growToContent(el) {
+    if (!el.isConnected || el.dataset.grown === "2" || el.classList.contains("max") || el.classList.contains("min") || el.dataset.geom || matchMedia("(max-width: 640px)").matches) return;
+    el.dataset.grown = el.dataset.grown ? "2" : "1"; // twice at most (on open and once async content is in), never after the visitor has resized it
+    let need = 0;
+    for (const s of el.querySelectorAll(".wbody, .wbody *")) {
+      if (!s.clientHeight || s.tagName === "TEXTAREA" || s.tagName === "CANVAS" || s.closest(".paint-area, .cmd, .msn-log, .mb-list")) continue; // drawing surfaces and logs scroll by design
+      const oy = getComputedStyle(s).overflowY;
+      if (oy === "auto" || oy === "scroll") need = Math.max(need, s.scrollHeight - s.clientHeight);
+    }
+    const room = innerHeight - 30 - el.offsetHeight, add = Math.min(need, room);
+    if (need < 2 || need > 260 || add < 2) return;
+    el.style.height = el.offsetHeight + add + "px"; fitWin(el);
+  }
   let wz; addEventListener("resize", () => { clearTimeout(wz); wz = setTimeout(() => wins.forEach(({ el }) => fitWin(el)), 100); });
   // Drag / resize with pointer capture; updates are batched to one per animation frame
   function drag(handle, el, resize) {
     handle.addEventListener("pointerdown", (e) => {
       if (e.button !== 0 || e.target.closest(".tbtn") || el.classList.contains("max") || document.fullscreenElement === el || innerWidth <= 640) return;
-      e.preventDefault();
+      e.preventDefault(); el.dataset.grown = "2"; // moved or resized by hand: never auto-grow it afterwards
       handle.setPointerCapture(e.pointerId);
       const sx = e.clientX, sy = e.clientY, r = el.getBoundingClientRect();
       let dx = 0, dy = 0, raf = 0;
@@ -675,8 +694,9 @@
     ]);
   }
 
-  // Contact: visitor picks email or phone, verifies their email with a 4-digit code (api/otp), then the
-  // message is emailed to the site owner (api/contact). Nothing is stored in a database.
+  // Contact: the visitor verifies their email with Firebase's sign-in link (api/otp asks Firebase to send it). The page the link
+  // opens (verify.html) stores the proof under a random id; this window polls for it, then api/contact checks it with Firebase
+  // before emailing the message to the site owner.
   const api = async (path, data) => {
     const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 15000);
     try {
@@ -686,84 +706,102 @@
       return j;
     } finally { clearTimeout(t); }
   };
+  const randomId = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(24)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
   function renderContact(body, ctx) {
     const inner = chrome(body, { menus: [
-      { label: "File", items: [{ label: "Email instead", act: () => mailto() }, "-", { label: "Close", act: ctx.close }] },
-      { label: "Help", items: [{ label: "About", act: () => msgBox("Contact", `Your email is verified with a 4-digit code before the message reaches ${esc(P.name)}.<br>Your details are only used to reply to you. See <a href="#" data-open="privacy">Privacy</a>.`) }] },
+      { label: "File", items: [{ label: "Close", act: ctx.close }] },
+      { label: "Help", items: [{ label: "About", act: () => msgBox("Contact", `Your email is verified with a link before the message reaches ${esc(P.name)}.<br>Your details are only used to reply to you. See <a href="#" data-open="privacy">Privacy</a>.`) }] },
     ] });
     inner.innerHTML = `<form class="form contact" novalidate>
       <div class="cstep"><b>1</b> Your details <span>›</span> <b>2</b> Verify email <span>›</span> <b>3</b> Sent</div>
       <label><span>To:</span><input value="${esc(P.name)}" readonly tabindex="-1"></label>
-      <div class="cvia" role="radiogroup" aria-label="How should I reach you?"><span>Reach me by:</span><label><input type="radio" name="via" value="email" checked> Email</label><label><input type="radio" name="via" value="phone"> Phone</label></div>
       <label><span>Name:</span><input name="name" maxlength="80" autocomplete="name" placeholder="your name"></label>
-      <label><span>Email:</span><input name="email" type="email" maxlength="120" autocomplete="email" placeholder="you@example.com (we'll send a code)"></label>
-      <label class="cphone hidden"><span>Phone:</span><input name="phone" type="tel" maxlength="20" autocomplete="tel" placeholder="+91 98765 43210"></label>
+      <label><span>Email:</span><input name="email" type="email" maxlength="120" autocomplete="email" placeholder="you@example.com (we'll send a link)"></label>
       <label><span>Subject:</span><input name="subject" maxlength="140" placeholder="what's this about?"></label>
       <input name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
       <textarea name="message" maxlength="4000" placeholder="Write your message..."></textarea>
-      <div class="ccode hidden"><span>Enter the 4-digit code sent to <b class="cto"></b>:</span><input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="4" pattern="[0-9]{4}" placeholder="••••"><button type="button" class="xpbtn cresend">Resend</button></div>
+      <div class="ccode hidden"><span class="cinfo"></span><button type="button" class="xpbtn cresend">Resend link</button></div>
       <div class="cerr" role="alert"></div>
-      <div class="cfoot"><span class="muted cnote">Your email is verified with a one-time code (valid 5 minutes).</span><button class="xpbtn csend" type="submit">Send code</button></div></form>`;
+      <div class="cfoot"><span class="muted cnote"></span><button class="xpbtn csend" type="submit">Verify email</button></div></form>`;
     const form = inner.querySelector("form"), err = form.querySelector(".cerr"), btn = form.querySelector(".csend"), F = form.elements;
-    const steps = form.querySelectorAll(".cstep b");
-    let token = null, sentTo = "", cooldown = 0, cdTimer, sending = false;
+    const steps = form.querySelectorAll(".cstep b"), box = form.querySelector(".ccode"), info = form.querySelector(".cinfo"), rb = form.querySelector(".cresend"), note = form.querySelector(".cnote");
+    let mode = "start", proof = null, waitingFor = "", off = false, cooldown = 0, cdTimer, pollTimer, sending = false, closed = false;
     const step = (n) => steps.forEach((s, i) => s.classList.toggle("on", i === n - 1));
-    const mailto = () => location.href = `mailto:${links.email}?subject=${encodeURIComponent(F.subject.value)}&body=${encodeURIComponent(`${F.message.value}\n\n- ${F.name.value}${F.phone.value ? "\n" + F.phone.value : ""}`)}`;
+    const mail = () => F.email.value.trim().toLowerCase();
     const fail = (msg, fields = {}) => { Object.keys(fields).forEach((k) => F[k]?.classList.add("bad")); err.innerHTML = msg; };
-    const unavailable = () => fail(`Verified messages aren't available right now. <a href="#" class="cmail">Email me directly</a> instead.`);
-    err.addEventListener("click", (e) => { if (e.target.closest(".cmail")) { e.preventDefault(); mailto(); } });
-    form.querySelectorAll('[name="via"]').forEach((r) => r.addEventListener("change", () => { form.querySelector(".cphone").classList.toggle("hidden", F.via.value !== "phone"); resetCode("You changed how to reach you, so a new code is needed."); }));
-    step(1);
-    api("otp").then((j) => { if (!j.enabled) { form.querySelector(".cnote").textContent = "Verified messages are not set up yet."; } }).catch(() => {});
+    // say what actually went wrong: the server's own message when it sent one, otherwise whether it was the connection
+    const unavailable = (e) => fail(e?.body?.error ? esc(e.body.error) : e?.status === 404 ? "Contact is temporarily unavailable. Please try again later." : "Couldn't reach the server. Check your connection and try again.");
+    const setMode = (m) => {
+      mode = m; box.classList.toggle("hidden", m === "start"); rb.classList.toggle("hidden", m !== "waiting");
+      if (m !== "waiting") clearTimeout(pollTimer);
+      if (m === "start") { btn.textContent = "Verify email"; note.textContent = "I'll email you a link to confirm your address."; step(1); }
+      if (m === "waiting") { info.innerHTML = `A link was sent to <b>${esc(F.email.value.trim())}</b> from a no-reply address. Open it on any device (check spam too). This window unlocks by itself once you do.`; btn.textContent = "Waiting for verification…"; note.textContent = "Keep this window open."; step(2); }
+      if (m === "verified") { info.innerHTML = `✅ <b>${esc(proof.email)}</b> is verified.`; btn.textContent = "Send message"; note.textContent = "Ready to send."; step(2); }
+      btn.disabled = off || m === "waiting";
+    };
     const validate = () => {
-      const bad = {}, d = { via: F.via.value, name: F.name.value.trim(), email: F.email.value.trim(), phone: F.phone.value.trim(), subject: F.subject.value.trim(), message: F.message.value.trim() };
+      const bad = {}, d = { name: F.name.value.trim(), email: F.email.value.trim(), subject: F.subject.value.trim(), message: F.message.value.trim() };
       if (!d.name) bad.name = "Please enter your name.";
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email)) bad.email = "Please enter a valid email address.";
-      if (d.via === "phone" && !/^\+?[0-9 ()-]{7,20}$/.test(d.phone)) bad.phone = "Please enter a valid phone number.";
       if (!d.subject) bad.subject = "Please add a subject.";
       if (d.message.length < 5) bad.message = "Please write a message.";
       return [d, bad];
     };
-    const tickCooldown = () => { const b = form.querySelector(".cresend"); b.disabled = cooldown > 0; b.textContent = cooldown > 0 ? `Resend (${cooldown}s)` : "Resend"; if (cooldown-- > 0) cdTimer = setTimeout(tickCooldown, 1000); };
-    async function sendCode() {
+    const tickCooldown = () => { rb.disabled = cooldown > 0; rb.textContent = cooldown > 0 ? `Resend link (${cooldown}s)` : "Resend link"; if (cooldown-- > 0) cdTimer = setTimeout(tickCooldown, 1000); };
+    // the page opened from the emailed link saves the proof under this window's random id; check for it every few seconds
+    let sid = "", pollUntil = 0;
+    async function poll() {
+      if (closed || mode !== "waiting") return;
+      try {
+        const r = await fetch(`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/verify/${sid}?key=${FB.apiKey}`, { cache: "no-store" });
+        if (r.ok) {
+          const f = (await r.json()).fields || {};
+          if (f.idToken?.stringValue && String(f.email?.stringValue).toLowerCase() === waitingFor) { proof = { email: f.email.stringValue, idToken: f.idToken.stringValue }; err.textContent = ""; return setMode("verified"); }
+        }
+      } catch {}
+      if (Date.now() < pollUntil) pollTimer = setTimeout(poll, 3000);
+      else { setMode("start"); fail("That took too long. Send a new link."); }
+    }
+    async function sendLink() {
       if (sending) return;
       const [d, bad] = validate();
       if (Object.keys(bad).length) return fail(esc(Object.values(bad).join(" ")), bad);
-      const rb = form.querySelector(".cresend");
-      sending = true; rb.disabled = true; btn.disabled = true; btn.textContent = "Sending code…";
+      sending = true; btn.disabled = true; rb.disabled = true; btn.textContent = "Sending link…";
+      const wasWaiting = mode === "waiting";
       try {
-        token = (await api("otp", { email: d.email, via: d.via, phone: d.phone, subject: d.subject, message: d.message })).token; sentTo = d.email.toLowerCase();
-        form.querySelector(".cto").textContent = d.email; form.querySelector(".ccode").classList.remove("hidden");
-        btn.textContent = "Verify & send"; step(2); F.code.value = ""; F.code.focus();
+        const next = randomId();
+        await api("otp", { email: d.email, sid: next });
+        sid = next; waitingFor = d.email.toLowerCase(); proof = null; pollUntil = Date.now() + 15 * 60 * 1000;
+        clearTimeout(pollTimer); setMode("waiting"); pollTimer = setTimeout(poll, 3000);
         clearTimeout(cdTimer); cooldown = 30; tickCooldown();
       } catch (e) {
-        btn.textContent = token ? "Verify & send" : "Send code"; // a failed resend keeps the code already in the inbox usable
-        if (!e.status || e.status === 404 || e.status >= 500) unavailable(); else fail(esc(e.message), e.body?.field ? { [e.body.field]: 1 } : {});
-      } finally { sending = false; btn.disabled = false; if (cooldown <= 0) rb.disabled = false; }
+        setMode(wasWaiting ? "waiting" : "start");
+        if (!e.status || e.status === 404 || e.status >= 500) unavailable(e); else fail(esc(e.message), e.body?.field ? { [e.body.field]: 1 } : {});
+      } finally { sending = false; btn.disabled = off || mode === "waiting"; }
     }
-    // the code is tied to the exact message and contact choice, so changing either needs a new one
-    const resetCode = (msg) => { if (token) { token = null; form.querySelector(".ccode").classList.add("hidden"); btn.textContent = "Send code"; step(1); err.textContent = msg; } };
-    ["subject", "message", "phone"].forEach((n) => F[n].addEventListener("input", () => resetCode("You changed the message, so a new code is needed.")));
-    async function verifyAndSend() {
+    async function sendMessage() {
       const [d, bad] = validate();
       if (Object.keys(bad).length) return fail(esc(Object.values(bad).join(" ")), bad);
-      if (d.email.toLowerCase() !== sentTo) { form.querySelector(".ccode").classList.add("hidden"); token = null; btn.textContent = "Send code"; step(1); return fail("Your email changed. Send a new code."); }
-      if (!/^\d{4}$/.test(F.code.value.trim())) return fail("Enter the 4-digit code from the email.", { code: 1 });
+      if (!proof || proof.email.toLowerCase() !== d.email.toLowerCase()) { proof = null; setMode("start"); return fail("Verify this email address first."); }
       btn.disabled = true; btn.textContent = "Sending…";
       try {
-        await api("contact", { ...d, token, code: F.code.value.trim(), website: F.website.value });
+        await api("contact", { ...d, idToken: proof.idToken, website: F.website.value });
         step(3); clearTimeout(cdTimer);
-        inner.innerHTML = `<div class="csent"><b>✅ Message sent!</b><p>Thanks, ${esc(d.name)}. Your email is verified and I'll get back to you ${d.via === "phone" ? `at ${esc(d.phone)}` : `at ${esc(d.email)}`}.</p><button class="xpbtn">Close</button></div>`;
+        inner.innerHTML = `<div class="csent"><b>✅ Message sent!</b><p>Thanks, ${esc(d.name)}. Your email is verified and I'll get back to you at ${esc(d.email)}.</p><button class="xpbtn">Close</button></div>`;
         inner.querySelector("button").onclick = ctx.close;
       } catch (e) {
-        btn.disabled = false; btn.textContent = "Verify & send";
-        if (!e.status || e.status === 404 || e.status >= 500) unavailable(); else fail(esc(e.message), e.body?.errors || {});
+        if (e.body?.reverify) { proof = null; setMode("start"); fail(esc(e.message)); return; }
+        btn.disabled = false; btn.textContent = "Send message";
+        if (!e.status || e.status === 404 || e.status >= 500) unavailable(e); else fail(esc(e.message), e.body?.errors || {});
       }
     }
-    form.addEventListener("submit", (e) => { e.preventDefault(); form.querySelectorAll(".bad").forEach((x) => x.classList.remove("bad")); err.textContent = ""; token ? verifyAndSend() : sendCode(); });
-    form.querySelector(".cresend").addEventListener("click", () => { F.code.disabled = true; sendCode().finally(() => { F.code.disabled = false; F.code.focus(); }); });
-    F.code.addEventListener("input", () => { F.code.value = F.code.value.replace(/\D/g, "").slice(0, 4); if (F.code.value.length === 4 && token) form.requestSubmit(); });
-    ctx.onClose(() => clearTimeout(cdTimer));
+    // changing the address after asking for a link, or after verifying, means starting over
+    F.email.addEventListener("input", () => { if (mode !== "start" && mail() !== waitingFor) { proof = null; setMode("start"); } });
+    form.addEventListener("submit", (e) => { e.preventDefault(); form.querySelectorAll(".bad").forEach((x) => x.classList.remove("bad")); err.textContent = ""; mode === "verified" ? sendMessage() : mode === "start" ? sendLink() : 0; });
+    rb.addEventListener("click", () => { err.textContent = ""; sendLink(); });
+    ctx.onClose(() => { closed = true; clearTimeout(cdTimer); clearTimeout(pollTimer); });
+    setMode("start");
+    api("otp").then((j) => { if (!j.enabled) { off = true; btn.disabled = true; note.textContent = "Contact is temporarily unavailable."; } }).catch(() => {});
     setTimeout(() => F.name.focus(), 0);
   }
 
@@ -1015,7 +1053,7 @@ Approximate round trip times in milli-seconds:
   }
 
   function renderMSN(body, ctx) {
-    body.innerHTML = `<div class="msn"><div class="msn-to">To: <b>${esc(P.name)}</b> &lt;${esc(links.email)}&gt;</div><div class="msn-log"></div>
+    body.innerHTML = `<div class="msn"><div class="msn-to">To: <b>${esc(P.name)}</b></div><div class="msn-log"></div>
       <div class="msn-bar"><textarea placeholder="Ask about my skills, projects, education, contact..."></textarea><div style="display:flex;flex-direction:column;gap:4px"><button class="xpbtn send">Send</button><button class="xpbtn nudge">Nudge</button><button class="xpbtn emo" title="Choose an emoticon" aria-label="Choose an emoticon">🙂</button></div></div><div class="emopick hidden" role="listbox" aria-label="Emoticons">${"🙂 😄 😉 😎 😂 😍 🤔 😮 😢 😡 👍 👎 👋 🙏 🎉 ❤️ 🔥 💻 🤖 ☕".split(" ").map((e) => `<button type="button" role="option">${e}</button>`).join("")}</div></div>`;
     const log = body.querySelector(".msn-log"), ta = body.querySelector("textarea");
     const say = (who, text) => { const p = document.createElement("p"); p.innerHTML = `<b>${esc(who)} says:</b><br><span class="${who === "You" ? "" : "them"}">${esc(text).replace(/\(Y\)/g, "👍").replace(/\(H\)/g, "😎").replace(/:-D/g, "😄").replace(/:-\)/g, "🙂")}</span>`; log.appendChild(p); log.scrollTop = log.scrollHeight; };
@@ -1032,7 +1070,7 @@ Approximate round trip times in milli-seconds:
       if (/project|built|work on|portfolio/.test(q)) return "Some things I've built: " + P.projects.map((p) => p.name).join(", ") + ". Open 'My Projects' on the desktop for details!";
       if (/educat|study|college|university|degree/.test(q)) return P.education?.[0] ? P.education[0].degree + " at " + P.education[0].school + " (" + P.education[0].years + ")." : "Education details are coming soon.";
       if (/experience|intern|job/.test(q)) return P.experience?.length ? P.experience.map((x) => `${x.title} @ ${x.org}`).join("; ") + "." : "Experience details are coming soon.";
-      if (/contact|email|reach|hire|mail/.test(q)) return (links.email ? `Email me at ${links.email}, or use` : "Use") + " the Contact Me app. I'm open to new opportunities (Y)";
+      if (/contact|email|reach|hire|mail/.test(q)) return "Use the Contact Me app. I'm open to new opportunities (Y)";
       if (/resume|cv/.test(q)) { openApp("resume"); return "Opening my resume for you!"; }
       if (/\b(hi|hello|hey|yo)\b/.test(q)) return "Hello! :-D What would you like to know?";
       return "Good question! Try asking about my skills, projects, Yap-less, education, awards or how to contact me.";
@@ -1612,7 +1650,7 @@ Approximate round trip times in milli-seconds:
       ["Games and levels", "Snake has 10 maze levels and Brick Breaker has 12 designed levels. Pinball ranks you up through missions. Every finished game earns XP points toward your career level; see your level and trophies in the Games folder."],
       ["Shared Notepad and Calendar", "The Notepad and Calendar are shared by everyone who visits. Changes are saved to the server as you type."],
       ["Shared with everyone", "Message Board posts, My Pictures uploads and world leaderboard scores are public too. Your name for them is the one you choose."],
-      ["Contacting me", "Open Contact Me, choose email or phone, and verify your email with the 4-digit code. Only then is the message sent."],
+      ["Contacting me", "Open Contact Me, fill in your details, and verify your email with the link I send you. Only then is the message sent."],
       ["Something looks wrong?", "Use Reset Desktop (desktop icon, Start menu or right-click) to restore icons, wallpaper and deleted shortcuts."],
       ["Privacy", "See Privacy.txt for what is stored and why."],
     ];
@@ -1632,17 +1670,19 @@ This site sets no cookies and has no ads or tracking. It counts visits with Verc
 
 What the Contact form collects
 ------------------------------
-When you send a message, I receive your name, your email address, your phone number if you give one, the subject and the message itself.
+When you send a message, I receive your name, your email address, the subject and the message itself.
 
 I use them only to read and reply to your message. I don't add you to a mailing list, and I don't sell or share your details with anyone for marketing.
 
-Your email address is checked with a 4-digit code before the message is sent. The form also has a hidden field that catches spam bots. To stop spam, the server counts attempts from your IP address for up to an hour; the counter is stored under a scrambled key, so the address itself is not kept.
+Your email address is checked with a sign-in link, sent by Firebase, before the message is sent. The form also has a hidden field that catches spam bots. To stop spam, the server counts attempts from your IP address for up to an hour; the counter is stored under a scrambled key, so the address itself is not kept.
 
 Who handles your message
 ------------------------
-- Google (Gmail) sends the verification code and delivers your message to my inbox, where it is kept.
+- Google Firebase Authentication sends the verification link. Verifying creates a Firebase sign-in record for your email address.
 
-- Google Firebase (Firestore) holds the anonymous attempt counters above, and the shared items listed below.
+- Google (Gmail) delivers your message to my inbox, where it is kept.
+
+- Google Firebase (Firestore) holds the anonymous attempt counters above, a short-lived verification record (your email address and a sign-in token that expires within an hour) that lets the Contact Me window know you clicked the link, and the shared items listed below.
 
 - Vercel (vercel.com) hosts this site. Like any web host, it keeps short-lived server logs such as IP addresses and browser details.
 
@@ -1689,7 +1729,7 @@ Changes and contact
 -------------------
 If this notice changes, I will update the date at the top.
 
-Questions or requests: ${links.email}
+Questions or requests: use the Contact Me app.
 `)}</textarea>`;
     inner.style.overflow = "hidden";
   }

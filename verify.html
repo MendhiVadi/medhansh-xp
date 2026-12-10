@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Verifying your email</title>
+<style>
+  html, body { height: 100%; margin: 0; }
+  body { display: flex; align-items: center; justify-content: center; font: 14px/1.5 Tahoma, Arial, sans-serif; color: #000; background: linear-gradient(#1c5fd8, #4f95ea 45%, #a9d0f5 70%, #7cc55a 71%); padding: 16px; box-sizing: border-box; }
+  .win { width: 100%; max-width: 420px; border: 3px solid #0a3fd0; border-radius: 8px 8px 0 0; background: #ece9d8; box-shadow: 0 8px 24px rgba(0,0,0,.4); overflow: hidden; }
+  .bar { background: linear-gradient(#3d95ff, #0a5fe0 20%, #0856d8 85%, #2a6fe8); color: #fff; font-weight: bold; padding: 6px 10px; text-shadow: 1px 1px #0a246a; }
+  .body { padding: 22px 20px; text-align: center; }
+  .icon { font-size: 44px; line-height: 1; margin-bottom: 8px; }
+  h1 { font-size: 17px; margin: 0 0 8px; color: #0a246a; }
+  p { margin: 0 0 14px; }
+  a.btn, button.btn { display: inline-block; font: inherit; cursor: pointer; padding: 5px 18px; border: 1px solid #003c74; border-radius: 3px; background: linear-gradient(#fff, #ece9d8); color: #000; text-decoration: none; }
+  .muted { color: #555; font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="win"><div class="bar">Email verification</div>
+  <div class="body"><div class="icon" id="ic">⏳</div><h1 id="h">Verifying your email…</h1><p id="t">One moment.</p><button class="btn" id="go" type="button" hidden>Yes, it's me</button><a class="btn" id="back" href="/" hidden>Go to the site</a></div>
+</div>
+<script>
+(async () => {
+  const KEY = "AIzaSyAHb5rOYR0knifNMFUfh6RQZpvj4kkJu5M", PROJECT = "resume-41921";
+  const q = new URLSearchParams(location.search), sid = q.get("s") || "", email = q.get("e") || "", code = q.get("oobCode") || "";
+  const $ = (id) => document.getElementById(id);
+  const show = (ic, h, t, back) => { $("ic").textContent = ic; $("h").textContent = h; $("t").textContent = t; $("back").hidden = !back; };
+  history.replaceState(null, "", location.pathname);
+  if (!/^[A-Za-z0-9_-]{32,64}$/.test(sid) || !email || !code || q.get("mode") !== "signIn") return show("⚠️", "This link isn't valid", "Open Contact Me on the site and ask for a new verification email.", true);
+  // nothing is used up until a person clicks: email security scanners open links and run scripts, but don't press buttons
+  show("✉️", "Confirm your email", `Verify ${email} so your message can be sent? Only press this if you asked for this email yourself.`, false);
+  $("go").hidden = false;
+  await new Promise((ok) => $("go").addEventListener("click", ok, { once: true }));
+  $("go").hidden = true; show("⏳", "Verifying your email…", "One moment.", false);
+  let handoff = false;
+  try {
+    const r = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithEmailLink?key=${KEY}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, oobCode: code }) });
+    const j = await r.json();
+    if (!r.ok || !j.idToken) throw new Error(j.error?.message || "failed");
+    handoff = true;
+    const w = await fetch(`https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents/verify?documentId=${sid}&key=${KEY}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fields: { email: { stringValue: j.email }, idToken: { stringValue: j.idToken }, exp: { integerValue: String(Date.now() + 50 * 60 * 1000) } } }) });
+    if (!w.ok) throw new Error("handoff");
+    show("✅", "Email verified", "You can close this tab. The Contact Me window you left open will unlock by itself so you can send your message.", true);
+  } catch (e) {
+    if (handoff) return show("⚠️", "Verified, but the contact window didn't get it", "Please go back to Contact Me and ask for a new verification email.", true);
+    show("⚠️", "This link has expired", "It may have been used already or is older than an hour. Open Contact Me and ask for a new one.", true);
+  }
+})();
+</script>
+</body>
+</html>

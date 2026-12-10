@@ -12,7 +12,7 @@ const HOST = new URL(ORIGINAL).hostname;
 const PREVIEW_SUFFIX = "-medhanshkhattar05-8450s-projects.vercel.app";
 const LOCAL = process.env.GUARD_LOCAL ? ["localhost", "127.0.0.1"] : [];
 const SCRIPTS = ["data.js", "icons.js", "sound.js", "app.js", "games.js", "extras.js", "rebuild.js", "rebuild-mk1.js"];
-const COPY = ["resume.pdf", "photo.jpg", "photo-full.jpg", "robots.txt", "404.html"];
+const COPY = ["resume.pdf", "photo.jpg", "photo-full.jpg", "robots.txt", "404.html", "verify.html"];
 const BANNER = "/*! Copyright (c) 2026 Medhansh Khattar. All rights reserved. Not licensed for copying, reuse or redistribution. */\n";
 
 // hashes rather than names, so searching a copy for the domain doesn't find the check
@@ -51,4 +51,5 @@ fs.writeFileSync(`${OUT}/style.css`, BANNER + (await min(read("style.css"), "css
 fs.writeFileSync(`${OUT}/index.html`, stamp(read("index.html")).replace(/<!--[\s\S]*?-->\s*/g, ""));
 fs.writeFileSync(`${OUT}/resume.html`, stamp(read("resume.html")));
 for (const f of COPY) fs.copyFileSync(f, `${OUT}/${f}`);
+for (const d of ["pictures", "icons-xp"]) fs.cpSync(d, `${OUT}/${d}`, { recursive: true });
 console.log(`Built ${OUT}/ (v=${version}${LOCAL.length ? ", localhost allowed" : ""})`);

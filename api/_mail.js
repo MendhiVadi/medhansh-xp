@@ -78,6 +78,15 @@ export async function overLimit(key, max, windowMs) {
 // Attempt counter per code, stored in Firestore (rules only allow +1 steps and false -> true for "used").
 const FS = "https://firestore.googleapis.com/v1/projects/resume-41921/databases/(default)/documents/otp/";
 const KEY = "AIzaSyAHb5rOYR0knifNMFUfh6RQZpvj4kkJu5M";
+
+// Firebase Auth (REST). Email verification is Firebase's sign-in link, sent from noreply@<project>.firebaseapp.com.
+export const siteOrigin = (req) => `${/^localhost|^127\./.test(String(req.headers.host)) ? "http" : "https"}://${req.headers.host}`;
+export async function firebase(method, payload, origin) {
+  const r = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:${method}?key=${KEY}`, { method: "POST", headers: { "Content-Type": "application/json", Referer: origin + "/" }, body: JSON.stringify(payload), signal: AbortSignal.timeout(8000) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error?.message || "firebase " + r.status);
+  return j;
+}
 const MAX_TRIES = 5;
 const fsfetch = (id, opt = {}, q = "") => fetch(`${FS}${id}?key=${KEY}${q}`, { ...opt, headers: { "Content-Type": "application/json" } });
 const doc = (n, used, exp) => JSON.stringify({ fields: { n: { integerValue: String(n) }, used: { booleanValue: used }, exp: { integerValue: String(exp) } } });
