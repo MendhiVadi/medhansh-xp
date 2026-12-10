@@ -22,7 +22,7 @@
   <meta name="twitter:image" content="https://medhansh-xp.vercel.app/photo-full.jpg?v=40" />
   <link rel="canonical" href="https://medhansh-xp.vercel.app/" />
   <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin />
-  <link rel="stylesheet" href="style.css?v=41" />
+  <link rel="stylesheet" href="style.css?v=42" />
   <noscript><style>#boot, #login, #desktop { display: none !important; } body { background: #fff; color: #000; overflow: auto; }</style></noscript>
 </head>
 <body>
@@ -37,16 +37,28 @@
   <!-- Power-on self test -->
   <div id="post" class="screen post hidden"><pre id="postText"></pre><div class="skip-hint">Press SPACE to skip startup</div></div>
 
-  <!-- Boot screen -->
+  <!-- Boot screen: the original Windows XP start-up logo -->
   <div id="boot" class="screen boot">
     <div class="boot-center">
-      <div class="xp-logo big"><span></span><span></span><span></span><span></span></div>
-      <div class="boot-ms">Microsoft<sup>®</sup></div>
-      <div class="boot-title">Windows<span>xp</span></div>
-      <div class="boot-owner">Medhansh Khattar</div>
+      <div class="boot-lockup">
+        <svg class="xp-flag" viewBox="0 0 100 96" aria-hidden="true"><defs>
+<linearGradient id="bf-r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8a4a"/><stop offset="1" stop-color="#d9360b"/></linearGradient>
+<linearGradient id="bf-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b6e04a"/><stop offset="1" stop-color="#4f9a0a"/></linearGradient>
+<linearGradient id="bf-b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6cc4ff"/><stop offset="1" stop-color="#1568d8"/></linearGradient>
+<linearGradient id="bf-y" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe45a"/><stop offset="1" stop-color="#f09a00"/></linearGradient></defs>
+<path d="M8 14C20 6 32 22 47 13L43 45C29 54 18 38 4 47Z" fill="url(#bf-r)"/>
+<path d="M53 12C67 4 79 20 95 9L91 41C77 51 65 36 49 45Z" fill="url(#bf-g)"/>
+<path d="M3 53C17 44 28 60 42 51L38 83C24 92 13 76 0 85Z" fill="url(#bf-b)"/>
+<path d="M50 50C64 42 76 58 91 47L87 79C73 89 61 73 46 82Z" fill="url(#bf-y)"/></svg>
+        <div class="boot-words">
+          <div class="boot-ms">Microsoft<sup>®</sup></div>
+          <div class="boot-title">Windows<span>xp</span></div>
+          <div class="boot-edition">Professional</div>
+        </div>
+      </div>
       <div class="boot-bar"><div class="boot-blocks"><i></i><i></i><i></i></div></div>
     </div>
-    <div class="boot-foot"><span>Copyright © Portfolio Corporation</span><span class="skip-hint inline">Press SPACE to skip</span><b>Portfolio<sup>®</sup></b></div>
+    <div class="boot-foot"><span>Copyright © 1985-2001<br>Microsoft Corporation</span><span class="skip-hint inline">Press SPACE to skip</span><b>Microsoft<sup>®</sup></b></div>
   </div>
 
   <!-- The blue screen between log-on, log-off and shutdown steps -->
@@ -141,8 +153,9 @@
 
   <div id="blackout" class="screen blackout hidden"><p id="blackoutMsg">Windows is shutting down...</p><button id="powerOn" class="hidden">Click to start Windows</button></div>
 
-  <script src="data.js?v=41" defer></script>
+  <script src="data.js?v=42" defer></script>
+  <script src="icons.js?v=1" defer></script>
   <script src="sound.js?v=40" defer></script>
-  <script src="app.js?v=51" defer></script>
+  <script src="app.js?v=52" defer></script>
 </body>
 </html>

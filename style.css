@@ -16,18 +16,24 @@ button { font: inherit; }
 .xp-logo.big { width: 130px; height: 112px; gap: 7px; }
 .xp-logo.tiny { width: 18px; height: 16px; gap: 1px; }
 
-/* ---------- Boot ---------- */
+/* ---------- Boot (original XP start-up screen) ---------- */
 .boot { background: #000; color: #fff; display: flex; align-items: center; justify-content: center; }
 .boot-center { text-align: center; padding: 0 16px; }
-.boot-ms { margin-top: 26px; color: #ccc; font: 13px Arial, sans-serif; }
-.boot-title { font: italic bold clamp(34px, 6vw, 50px) "Franklin Gothic Medium", "Arial Black", Arial, sans-serif; letter-spacing: -1px; }
-.boot-title span { color: #ff7a00; font-size: 30px; vertical-align: super; }
-.boot-bar { margin: clamp(32px, 8vh, 70px) auto 0; width: 150px; height: 20px; border: 2px solid #b2b2b2; border-radius: 4px; overflow: hidden; position: relative; padding: 2px; }
-.boot-blocks { position: absolute; top: 3px; left: -40px; display: flex; gap: 2px; animation: bootslide 2s linear infinite; }
-.boot-blocks i { width: 8px; height: 12px; background: linear-gradient(#a6caf0, #2838c7 50%, #a6caf0); border-radius: 1px; }
-@keyframes bootslide { to { left: 150px; } }
-.boot-foot { position: absolute; left: 22px; right: 22px; bottom: 20px; display: flex; justify-content: space-between; color: #ccc; font-size: 11px; }
-.boot-foot b { font-style: italic; color: #fff; }
+.boot-lockup { display: inline-flex; flex-direction: column; align-items: center; gap: 0; }
+.xp-flag { width: clamp(96px, 16vw, 150px); height: auto; filter: drop-shadow(0 0 10px rgba(80,140,255,.35)); }
+.boot-words { text-align: center; line-height: 1; margin-top: 4px; }
+.boot-ms { color: #cfcfcf; font: 12px Arial, sans-serif; margin: 0 0 6px; }
+.boot-ms sup { font-size: 8px; }
+.boot-title { font: italic bold clamp(40px, 7vw, 62px) "Franklin Gothic Medium", "Arial Narrow", "Trebuchet MS", Arial, sans-serif; letter-spacing: -2px; white-space: nowrap; }
+.boot-title span { color: #ff6a13; font: italic bold clamp(22px, 3.6vw, 32px) "Franklin Gothic Medium", Arial, sans-serif; letter-spacing: 0; vertical-align: top; position: relative; top: 4px; margin-left: 2px; }
+.boot-edition { margin: 6px 0 0; color: #ff8a2a; font: italic bold 19px "Franklin Gothic Medium", Trebuchet MS, Arial, sans-serif; letter-spacing: .5px; }
+.boot-bar { margin: clamp(40px, 10vh, 80px) auto 0; width: 156px; height: 20px; border: 2px solid #b2b2b2; border-radius: 5px; overflow: hidden; position: relative; background: #000; }
+.boot-blocks { position: absolute; top: 2px; left: -44px; display: flex; gap: 2px; animation: bootslide 1.9s linear infinite; }
+.boot-blocks i { width: 9px; height: 12px; border-radius: 2px; background: linear-gradient(#c3dcff 0, #4a78e8 28%, #1a3bc4 62%, #4a6ee0 100%); box-shadow: 0 0 4px rgba(90,130,255,.6); }
+@keyframes bootslide { to { left: 156px; } }
+.boot-foot { position: absolute; left: 22px; right: 22px; bottom: 20px; display: flex; justify-content: space-between; align-items: flex-end; color: #ddd; font: 11px/1.3 Arial, sans-serif; }
+.boot-foot b { font: italic bold 17px Arial, sans-serif; color: #fff; }
+.boot-foot b sup { font-size: 9px; }
 
 /* ---------- Login ---------- */
 .login { display: flex; flex-direction: column; background: #5a7edc; color: #fff; }
@@ -422,11 +428,7 @@ button { font: inherit; }
 
 /* ---------- Short viewports (small laptops / 125-150% scaling) ---------- */
 @media (max-height: 640px) {
-  .boot-ms { margin-top: 16px; }
   .xp-logo.big { width: 96px; height: 83px; gap: 5px; }
-  .boot-title { font-size: 38px; }
-  .boot-title span { font-size: 22px; }
-  .boot-bar { margin-top: 24px; }
   .boot-owner { margin-top: 10px; font-size: 14px; }
   .boot-owner + .boot-bar { margin-top: 24px; }
   .boot-foot { bottom: 10px; }
@@ -698,12 +700,7 @@ button { font: inherit; }
 
 /* smaller start-up branding (the big logo was overwhelming, especially on phones) */
 .xp-logo.big { width: 60px; height: 52px; gap: 4px; }
-.boot-ms { margin-top: 14px; font-size: 11px; }
-.boot-title { font-size: clamp(24px, 4.5vw, 32px); }
-.boot-title span { font-size: 18px; }
 .boot-owner { margin-top: 10px; font-size: 13px; }
-.boot-owner + .boot-bar, .boot-bar { margin-top: 28px; width: 120px; height: 16px; }
-.boot-blocks i { height: 9px; }
 .login-left .xp-logo { width: 40px; height: 34px; }
 .login-brand { font-size: 26px; }
 .login-brand span { font-size: 15px; }
@@ -971,3 +968,17 @@ html.busy, html.busy * { cursor: var(--cur-busy) !important; }
 .gstats { width: 100%; margin-top: 12px; border-collapse: collapse; font-size: 11px; }
 .gstats th { text-align: left; padding: 2px 6px; font-weight: normal; background: linear-gradient(#fff, #ece9d8); border: 1px solid #d6d3c3; border-width: 0 1px 1px 0; }
 .gstats td { padding: 2px 6px; border-bottom: 1px solid #f0efe6; }
+
+/* the one XP flag everywhere: boot screen, Start button, log-on, dialogs, screen saver */
+.xp-logo { display: inline-block; transform: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 96'%3E%3Cdefs%3E%3ClinearGradient id='r' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='#ff8a4a'/%3E%3Cstop offset='1' stop-color='#d9360b'/%3E%3C/linearGradient%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='#b6e04a'/%3E%3Cstop offset='1' stop-color='#4f9a0a'/%3E%3C/linearGradient%3E%3ClinearGradient id='b' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='#6cc4ff'/%3E%3Cstop offset='1' stop-color='#1568d8'/%3E%3C/linearGradient%3E%3ClinearGradient id='y' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='#ffe45a'/%3E%3Cstop offset='1' stop-color='#f09a00'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M8 14C20 6 32 22 47 13L43 45C29 54 18 38 4 47Z' fill='url(%23r)'/%3E%3Cpath d='M53 12C67 4 79 20 95 9L91 41C77 51 65 36 49 45Z' fill='url(%23g)'/%3E%3Cpath d='M3 53C17 44 28 60 42 51L38 83C24 92 13 76 0 85Z' fill='url(%23b)'/%3E%3Cpath d='M50 50C64 42 76 58 91 47L87 79C73 89 61 73 46 82Z' fill='url(%23y)'/%3E%3C/svg%3E") center / contain no-repeat; }
+.xp-logo span { display: none; }
+.xp-logo.big { width: 60px; height: 58px; }
+
+/* ---------- About Me ---------- */
+.about-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin: 14px 0 2px; }
+.about-stats > div { background: linear-gradient(#fff, #eaf1fd); border: 1px solid #b9ccee; border-radius: 4px; padding: 8px 10px; display: flex; flex-direction: column; gap: 1px; }
+.about-stats b { font: bold 15px Trebuchet MS, Tahoma, sans-serif; color: #0a246a; }
+.about-stats span { font-size: 11px; color: #555; line-height: 1.3; }
+.about-now li { margin-bottom: 4px; }
+.about-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.about-chips span { background: #e8f0fc; border: 1px solid #b9ccee; color: #0a3f9a; border-radius: 10px; padding: 2px 10px; font-size: 12px; }

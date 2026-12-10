@@ -141,7 +141,7 @@
     cmd: `<svg viewBox="0 0 32 32"><rect x="3" y="5" width="26" height="22" rx="1" fill="#000" stroke="#777"/><rect x="3" y="5" width="26" height="4" fill="#2f71cd"/><path d="M7 14l4 3-4 3M13 21h6" stroke="#ddd" stroke-width="1.6" fill="none"/></svg>`,
     mine: `<svg viewBox="0 0 32 32"><rect x="3" y="3" width="26" height="26" fill="#c0c0c0" stroke="#666"/><circle cx="16" cy="16" r="7" fill="#111"/><path d="M16 5v22M5 16h22M8 8l16 16M24 8L8 24" stroke="#111" stroke-width="2"/><rect x="13" y="13" width="2.5" height="2.5" fill="#fff"/></svg>`,
     msn: `<svg viewBox="0 0 32 32"><circle cx="12" cy="9" r="5" fill="#4cbf2f" stroke="#1f7a0e"/><path d="M3 26c0-7 4-10 9-10s9 3 9 10z" fill="#4cbf2f" stroke="#1f7a0e"/><circle cx="21" cy="11" r="5" fill="#2f8cf0" stroke="#0a4fa0"/><path d="M13 28c0-7 4-10 8-10s9 3 9 10z" fill="#2f8cf0" stroke="#0a4fa0"/></svg>`,
-    ie: `<svg viewBox="0 0 32 32"><circle cx="16" cy="17" r="10" fill="none" stroke="#1e7ae6" stroke-width="4"/><path d="M8 17h16" stroke="#1e7ae6" stroke-width="4"/><path d="M3 22c4-10 18-18 26-16-3-3-12 2-17 6" fill="none" stroke="#f2a900" stroke-width="2"/></svg>`,
+    ie: `<svg viewBox="0 0 32 32"><defs><linearGradient id="edgeA" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#0b5aa8"/><stop offset=".6" stop-color="#1f9fe0"/><stop offset="1" stop-color="#4fe0a0"/></linearGradient></defs><circle cx="16" cy="16" r="13.5" fill="url(#edgeA)"/><path d="M5.5 19c1.2-6.6 7.4-10.4 13.6-8.6 3.2.9 5.4 3.4 6.2 6.6H13.6c-2.3 0-3.7 1.6-3.7 3.4" fill="none" stroke="#e9fff4" stroke-width="2.6" stroke-linecap="round" opacity=".92"/><path d="M9.9 21c1.2 2.6 4 4 7 3.7 2.6-.3 4.8-1.7 6.1-3.9" fill="none" stroke="#bff3dc" stroke-width="2.2" stroke-linecap="round" opacity=".85"/></svg>`,
     recycle: `<svg viewBox="0 0 32 32"><path d="M8 9h16l-2 19H10z" fill="#d7e6f7" stroke="#4a6fa0"/><rect x="6" y="6" width="20" height="3" rx="1" fill="#b9d0ef" stroke="#4a6fa0"/><path d="M13 13l-1 11M16 13v11M19 13l1 11" stroke="#4a6fa0"/></svg>`,
     notepad: `<svg viewBox="0 0 32 32"><rect x="6" y="5" width="20" height="24" fill="#fff" stroke="#555"/><rect x="6" y="3" width="20" height="5" fill="#5aa0e6" stroke="#2a5a9a"/><path d="M9 12h14M9 15h14M9 18h14M9 21h10" stroke="#999"/></svg>`,
     paint: `<svg viewBox="0 0 32 32"><path d="M5 22c0-9 7-16 14-16 6 0 9 4 9 8 0 5-5 4-7 6-2 3 1 7-5 7-6 0-11-1-11-5z" fill="#f4e2c4" stroke="#8a6d3b"/><circle cx="12" cy="14" r="2" fill="#e53"/><circle cx="18" cy="11" r="2" fill="#3a3"/><circle cx="23" cy="14" r="2" fill="#36e"/><circle cx="11" cy="21" r="2" fill="#fc0"/></svg>`,
@@ -177,6 +177,8 @@
     yapless: `<svg viewBox="0 0 32 32"><rect x="3" y="5" width="26" height="19" rx="6" fill="#ff7a32"/><path d="M10 24l-2 5 7-5" fill="#ff7a32"/><path d="M10 12h12M10 17h7" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>`,
   };
 
+  Object.assign(I, window.XPICONS || {}); // glossy Luna-style redraws from icons.js win over the flat fallbacks above
+
   // ---------------- Apps ----------------
   const links = P.links;
   const APPS = {
@@ -184,7 +186,7 @@
     projects: { title: "My Projects", icon: "project", w: 660, h: 440, render: renderProjects },
     resume:   { title: "Resume.doc - WordPad", icon: "resume", w: 720, h: 540, render: renderResume },
     contact:  { title: "New Message - Contact Me", icon: "mail", w: 520, h: 420, render: renderContact },
-    ie:       { title: "Internet Explorer", icon: "ie", w: 640, h: 440, render: renderIE },
+    ie:       { title: "Microsoft Edge", icon: "ie", w: 780, h: 520, render: renderIE },
     cmd:      { title: "Command Prompt", icon: "cmd", w: 620, h: 380, render: renderCmd },
     msn:      { title: "MSN Messenger - Chat", icon: "msn", w: 420, h: 460, render: renderMSN },
     mine:     { title: "Minesweeper", icon: "mine", w: 0, h: 0, render: renderMine, fixed: true },
@@ -230,8 +232,8 @@
     dead: `<svg viewBox="0 0 20 20">${faceBase}<path d="M5.500 6.500l3 3m0-3l-3 3M11.500 6.500l3 3m0-3l-3 3" stroke="#000" stroke-width="1.200"/><path d="M5.500 15c1.500-3 7.500-3 9 0" fill="none" stroke="#000" stroke-width="1.200"/></svg>`,
     cool: `<svg viewBox="0 0 20 20">${faceBase}<path d="M3 7h14" stroke="#000"/><path d="M4.500 7h4.500l-.5 3h-3.500zM11 7h4.500l-.5 3h-3.500z"/><path d="M6 13c1.500 2.500 6.500 2.500 8 0" fill="none" stroke="#000" stroke-width="1.200"/></svg>`,
   };
-  const DESKTOP = ["about", "projects", "resume", "ie", "contact", "msn", "cmd", "calendar", "games", "pictures", "wmp", "paint", "notepad", "stats", "board", "rebuild", "reset", "recycle"];
-  const DESK_LABEL = { rebuild: "Visual Rebuild", stats: "Site Stats", board: "Message Board", reset: "Reset Desktop", pinball: "3D Pinball", spider: "Spider Solitaire", calc: "Calculator", wmp: "Media Player", pictures: "My Pictures", taskmgr: "Task Manager", control: "Control Panel", run: "Run", search: "Search", help: "Help and Support", privacy: "Privacy", about: "About Me", resume: "Resume", projects: "My Projects", contact: "Contact Me", ie: "Internet Explorer", cmd: "Command Prompt", msn: "MSN Messenger", mine: "Minesweeper", paint: "Paint", notepad: "Notepad", recycle: "Recycle Bin", computer: "My Computer", games: "Games", calendar: "Calendar", solitaire: "Solitaire", snake: "Snake", breakout: "Brick Breaker", display: "Display" };
+  const DESKTOP = ["about", "projects", "pictures", "resume", "contact", "ie", "wmp", "cmd", "calendar", "notepad", "paint", "games", "msn", "stats", "board", "rebuild", "reset", "recycle"]; // flows down the columns in this order, like the reference XP desktop
+  const DESK_LABEL = { rebuild: "Visual Rebuild", stats: "Site Stats", board: "Message Board", reset: "Reset Desktop", pinball: "3D Pinball", spider: "Spider Solitaire", calc: "Calculator", wmp: "Media Player", pictures: "My Pictures", taskmgr: "Task Manager", control: "Control Panel", run: "Run", search: "Search", help: "Help and Support", privacy: "Privacy", about: "About Me", resume: "Resume", projects: "My Projects", contact: "Contact Me", ie: "Microsoft Edge", cmd: "Command Prompt", msn: "MSN Messenger", mine: "Minesweeper", paint: "Paint", notepad: "Notepad", recycle: "Recycle Bin", computer: "My Computer", games: "Games", calendar: "Calendar", solitaire: "Solitaire", snake: "Snake", breakout: "Brick Breaker", display: "Display" };
 
   // Games live in games.js and are fetched only when first opened
   let gamesReady;
@@ -241,12 +243,12 @@
   });
   let extrasReady;
   const loadExtras = () => extrasReady ||= new Promise((ok, fail) => {
-    const s = document.createElement("script"); s.src = "extras.js?v=41"; s.onload = ok; s.onerror = () => { extrasReady = null; fail(); };
+    const s = document.createElement("script"); s.src = "extras.js?v=42"; s.onload = ok; s.onerror = () => { extrasReady = null; fail(); };
     document.head.appendChild(s);
   });
   // Visual Rebuild (rebuild.js): a purely visual, full-screen rebuild of the site, fetched on first use.
   // Mark 1 (rebuild-mk1.js) is kept so it can still be replayed from Run: "rebuild mk1".
-  const REBUILDS = { cur: ["rebuild.js?v=50", "REBUILD"], mk1: ["rebuild-mk1.js?v=1", "REBUILD_MK1"] };
+  const REBUILDS = { cur: ["rebuild.js?v=51", "REBUILD"], mk1: ["rebuild-mk1.js?v=1", "REBUILD_MK1"] };
   const rebuildReady = {};
   const loadRebuild = (m) => rebuildReady[m] ||= new Promise((ok, fail) => {
     const s = document.createElement("script"); s.src = REBUILDS[m][0]; s.onload = ok; s.onerror = () => { rebuildReady[m] = null; fail(); };
@@ -354,7 +356,7 @@
     focus(key);
     return rec;
   }
-  const RUN_ALIAS = { rebuild: "rebuild", "rebuild mk1": "rebuildmk1", "rebuild-mk1": "rebuildmk1", mk1: "rebuildmk1", mspaint: "paint", "notepad.exe": "notepad", "calc.exe": "calc", "cmd.exe": "cmd", taskmgr: "taskmgr", iexplore: "ie", explorer: "computer", winmine: "mine", sol: "solitaire", spider: "spider", pinball: "pinball", wmplayer: "wmp", control: "control" };
+  const RUN_ALIAS = { rebuild: "rebuild", "rebuild mk1": "rebuildmk1", "rebuild-mk1": "rebuildmk1", mk1: "rebuildmk1", mspaint: "paint", "notepad.exe": "notepad", "calc.exe": "calc", "cmd.exe": "cmd", taskmgr: "taskmgr", iexplore: "ie", msedge: "ie", edge: "ie", "microsoft edge": "ie", explorer: "computer", winmine: "mine", sol: "solitaire", spider: "spider", pinball: "pinball", wmplayer: "wmp", control: "control" };
   const sys = {
     windows: () => [...wins].filter(([k]) => !k.startsWith("msg") && !k.startsWith("ask")).map(([k, w]) => ({ key: k, title: w.el.querySelector(".ttl").textContent, minimized: w.el.classList.contains("min"), active: k === activeKey })),
     focus: (k) => { if (wins.has(k)) restore(k); },
@@ -365,7 +367,7 @@
     confirm: (t, h, ok) => confirmBox(t, h, ok),
     notify: (t, h, o) => notify(t, h, o),
     career: { read: () => Career.read(), record: (g, r) => Career.record(g, r), levelOf: (p) => Career.levelOf(p), rank: (l) => Career.rank(l) },
-    photos: [{ src: "photo-full.jpg?v=40", title: "Medhansh.jpg" }, { src: "photo.jpg?v=40", title: "Avatar.jpg" }],
+    photos: [{ src: "photo-full.jpg?v=40", title: "Medhansh.jpg" }],
     // Shared data everyone sees. Games: sys.scores.submit(game, score, extra) / sys.scores.top(game, n, ascending)
     scores: { top: (g, n, asc) => Cloud.top(g, n, asc), submit: async (g, s, x) => { await askName(); return Cloud.submit(g, s, x); }, name: () => playerName(), askName },
     pictures: { list: () => Cloud.pictures(), data: (id) => Cloud.pictureData(id), add: async (t, d, w, h) => { await askName(); return Cloud.pictureAdd(t, d, w, h); }, remove: (id) => Cloud.pictureDelete(id) },
@@ -621,9 +623,12 @@
       <div class="ex-main doc">
         <div class="about-head">${avatar()}
           <div><h1>${esc(P.name)}</h1><div class="muted">${esc(P.role)}${P.subtitle ? " · " + esc(P.subtitle) : ""} · ${esc(P.location)}</div><p style="margin:6px 0 0">${esc(P.tagline)}</p></div></div>
+        ${(P.highlights || []).length ? `<div class="about-stats">${P.highlights.map((h) => `<div><b>${esc(h.v)}</b><span>${esc(h.l)}</span></div>`).join("")}</div>` : ""}
         <h2>About</h2>${P.bio.map((p) => `<p>${esc(p)}</p>`).join("")}
-        <h2>Currently</h2><ul>${(P.experience || []).filter((x) => /present/i.test(x.years)).map((x) => `<li><b>${esc(x.title)}</b>, ${x.org === "Yap-less" ? yap() : esc(x.org)}</li>`).join("")}${P.education?.[0] ? `<li>${esc(P.education[0].degree)}, ${esc(P.education[0].school)}</li>` : ""}</ul>
-        <p class="about-more">Skills, education, awards and certifications are in my ${appLink("resume", "Resume")}. Things I've built are in ${appLink("projects", "My Projects")}.</p>
+        <h2>What I'm working on</h2><ul class="about-now">${(P.experience || []).filter((x) => /present/i.test(x.years)).map((x) => `<li><b>${esc(x.title)}</b>, ${x.org === "Yap-less" ? yap() : esc(x.org)} <span class="muted">(${esc(x.years)})</span></li>`).join("")}${P.education?.[0] ? `<li><b>${esc(P.education[0].degree)}</b>, ${esc(P.education[0].school)} <span class="muted">(${esc(P.education[0].years)})</span></li>` : ""}</ul>
+        ${(P.focus || []).length ? `<h2>Where I'm focused</h2><div class="about-chips">${P.focus.map((f) => `<span>${esc(f)}</span>`).join("")}</div>` : ""}
+        <h2>Beyond the code</h2><p>${esc((P.achievements || []).filter((x) => /Delegate|Chess|Parliament/i.test(x)).slice(0, 2).join(" · "))}${(P.languages || []).length ? `<br><span class="muted">Languages: ${esc(P.languages.join(", "))}</span>` : ""}</p>
+        <p class="about-more">Skills, education, awards and certifications are in my ${appLink("resume", "Resume")}. Things I've built are in ${appLink("projects", "My Projects")}. Want to talk? ${appLink("contact", "Send me a message")}.</p>
       </div></div>`;
   }
 
@@ -651,7 +656,7 @@
       inner.innerHTML = `<div class="doc"><h1>${esc(p.name)}</h1><div class="muted">${esc(p.year)}</div>
         <h2>Description</h2><p>${esc(p.desc)}</p>
         <h2>Built with</h2><div class="chips">${(p.stack || []).map((s) => `<span class="chip">${esc(s)}</span>`).join("")}</div>
-        <h2>Links</h2><p>${[p.github && `<a href="${esc(p.github)}" target="_blank" rel="noopener">Source code on GitHub</a>`, p.url && `<a href="${esc(p.url)}" data-browse-url="${esc(p.url)}">Live demo (opens in Internet Explorer)</a>`].filter(Boolean).join(" &nbsp;·&nbsp; ") || '<span class="muted">Links coming soon</span>'}</p></div>`;
+        <h2>Links</h2><p>${[p.github && `<a href="${esc(p.github)}" target="_blank" rel="noopener">Source code on GitHub</a>`, p.url && `<a href="${esc(p.url)}" data-browse-url="${esc(p.url)}">Live demo (opens in Microsoft Edge)</a>`].filter(Boolean).join(" &nbsp;·&nbsp; ") || '<span class="muted">Links coming soon</span>'}</p></div>`;
     } } });
   }
 
@@ -765,7 +770,7 @@
   function renderIE(body, ctx) {
     body.style.display = "flex"; body.style.flexDirection = "column"; body.style.overflow = "hidden";
     body.innerHTML = `<div class="menubar"></div>
-      <div class="toolbar"><button class="ieback" title="Back">◀ Back</button><button class="iefwd" title="Forward">▶</button><button class="iestop" title="Stop (Esc)" disabled>✕ Stop</button><button class="iereload" title="Refresh (F5)">⟳</button><button class="iehome" title="Home">🏠 Home</button><button class="ienew" title="Open this page in a new tab">↗ New tab</button><span class="iethrob" aria-hidden="true">${I.ie}</span></div>
+      <div class="toolbar"><button class="ieback" title="Back">← Back</button><button class="iefwd" title="Forward">→</button><button class="iestop" title="Stop (Esc)" disabled>✕ Stop</button><button class="iereload" title="Refresh (F5)">⟳</button><button class="iehome" title="Home">⌂ Home</button><button class="ienew" title="Open this page in a new tab">↗ New tab</button><span class="iethrob" aria-hidden="true">${I.ie}</span></div>
       <form class="addr ieaddr">Address <div class="field">${I.ie}<input class="ieurl" spellcheck="false" autocomplete="off" aria-label="Address"></div><button class="xpbtn">Go</button></form>
       <div class="iebar hidden">Some sites refuse to be shown inside other pages. If this stays blank, use <a href="#" class="ieopen">open in a new tab</a>.</div>
       <div class="ieview"><div class="iehomepage"></div><iframe class="ieframe hidden" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"></iframe></div>
@@ -774,7 +779,7 @@
     const hist = [], HOME = "about:favorites"; let pos = -1;
     const L = [["GitHub", links.github, "github"], ["LinkedIn", links.linkedin, "linkedin"], ["Instagram", links.instagram, "instagram"], ["X / Twitter", links.twitter, "x"], ["Website", links.website, "globe"], ["Email", "mailto:" + links.email, "mail"], ["Resume (PDF)", links.resumePdf, "pdf"]].filter(([, u]) => u && u !== "mailto:");
     const demos = P.projects.filter((p) => p.url);
-    home.innerHTML = `<div class="ie-home"><h1>${esc(P.name)}'s Favorites</h1><div class="muted">Type an address or a search above, or pick a page.</div>
+    home.innerHTML = `<div class="ie-home"><h1>${esc(P.name)}'s Favorites</h1><div class="muted">Search or enter a web address above, or pick a page.</div>
       <h3>Live projects (open right here)</h3><div class="link-cards">${demos.map((p) => `<a class="link-card" href="${esc(p.url)}" data-browse>${I.globe}<span><b>${esc(p.name)}</b><small>${esc(p.url.replace(/^https?:\/\//, ""))}</small></span></a>`).join("")}</div>
       <h3>Profiles (open in a new tab)</h3><div class="link-cards">${links.yapless ? `<a class="link-card" href="${esc(links.yapless)}" target="_blank" rel="noopener">${I.yapless}<span><b>Yap-less</b><small>${esc(links.yapless.replace(/^https?:\/\//, ""))}</small></span></a>` : `<a class="link-card" href="#" data-soon="Yap-less">${I.yapless}<span><b>Yap-less</b><small>Founder &amp; CEO (coming soon)</small></span></a>`}${L.map(([n, u, ic]) => `<a class="link-card" href="${esc(u)}" target="_blank" rel="noopener">${I[ic]}<span><b>${esc(n)}</b><small>${esc(u.replace(/^(https?:\/\/|mailto:)/, ""))}</small></span></a>`).join("")}</div></div>`;
     const normalize = (q) => {
@@ -802,7 +807,7 @@
       timeout: "The page took too long to load here.",
       empty: "This page didn't load properly inside this window.",
       mixed: "This is an http:// page, which browsers block inside a secure page.",
-      error: "Internet Explorer couldn't load this page here.",
+      error: "Microsoft Edge couldn't load this page here.",
     };
     // a page that can't work here ends in the same choice as Vision Assist: open it in a new tab, or stay
     function fail(kind, n = show.n) {
@@ -818,9 +823,9 @@
       frame.setAttribute("sandbox", SANDBOX); frame.removeAttribute("src"); frame.srcdoc = page("Navigation to the webpage was canceled", "Press Refresh to try again.");
     }
     function show(url) {
-      urlIn.value = url === HOME ? "" : url; urlIn.placeholder = "Type a web address or search the web";
+      urlIn.value = url === HOME ? "" : url; urlIn.placeholder = "Search or enter web address";
       $b(".ieback").disabled = pos <= 0; $b(".iefwd").disabled = pos >= hist.length - 1; $b(".ienew").disabled = url === HOME;
-      ctx.setTitle(url === HOME ? "Favorites - Internet Explorer" : url.replace(/^https?:\/\/(www\.)?/, "").split(/[/?#]/)[0] + " - Internet Explorer");
+      ctx.setTitle(url === HOME ? "Favorites - Microsoft Edge" : url.replace(/^https?:\/\/(www\.)?/, "").split(/[/?#]/)[0] + " - Microsoft Edge");
       clearTimeout(show.t); clearTimeout(loadT); ctl?.abort(); viaProxy = false;
       const n = show.n = (show.n || 0) + 1;
       if (url === HOME) { busy(false, "Done"); frame.classList.add("hidden"); frame.removeAttribute("srcdoc"); frame.src = "about:blank"; home.classList.remove("hidden"); bar.classList.add("hidden"); return; }
@@ -832,7 +837,7 @@
       const c = (ctl = new AbortController()); setTimeout(() => c.abort(), 10000);
       fetch(`/api/proxy?check=1&url=${encodeURIComponent(url)}`, { signal: c.signal }).then((r) => (r.ok ? r.json() : null)).catch(() => null).then((j) => {
         if (n !== show.n) return;
-        if (j?.blocked) { clearTimeout(loadT); busy(false, "Cannot find server"); frame.setAttribute("sandbox", SANDBOX); frame.removeAttribute("src"); frame.srcdoc = page("Internet Explorer cannot display the webpage", "The address can't be reached. Check that it's typed correctly."); return; }
+        if (j?.blocked) { clearTimeout(loadT); busy(false, "Cannot find server"); frame.setAttribute("sandbox", SANDBOX); frame.removeAttribute("src"); frame.srcdoc = page("Microsoft Edge can't display the webpage", "The address can't be reached. Check that it's typed correctly."); return; }
         if (j?.timeout) return fail("timeout", n); // the page itself would only time out too
         if (j?.challenge) return fail("challenge", n);
         if (!j && /^http:/i.test(url) && location.protocol === "https:") return fail("mixed", n);
@@ -860,7 +865,7 @@
       if (typeof d.xpNav === "string") { const to = unwrapLink(d.xpNav); return /^https?:/i.test(to) ? go(to) : undefined; }
       // redirects and in-page navigation: the address bar follows, without a new history entry
       if (typeof d.xpUrl === "string" && /^https?:/i.test(d.xpUrl) && !d.xpUrl.includes("/api/proxy?url=") && d.xpUrl !== hist[pos]) { hist[pos] = d.xpUrl; if (document.activeElement !== urlIn) urlIn.value = d.xpUrl; }
-      if (typeof d.xpTitle === "string" && d.xpTitle) ctx.setTitle(d.xpTitle.slice(0, 80) + " - Internet Explorer");
+      if (typeof d.xpTitle === "string" && d.xpTitle) ctx.setTitle(d.xpTitle.slice(0, 80) + " - Microsoft Edge");
       if (d.xpLoaded && loading) { clearTimeout(loadT); busy(false, "Done"); }
     };
     addEventListener("message", onMsg); ctx.onClose(() => { removeEventListener("message", onMsg); clearTimeout(loadT); ctl?.abort(); });
@@ -869,7 +874,7 @@
     frame.addEventListener("load", () => { if (viaProxy && ++loads > 1) return fail("empty"); if (loading && (frame.hasAttribute("srcdoc") || frame.getAttribute("src") !== "about:blank")) { clearTimeout(loadT); busy(false, "Done"); } });
     // pages that can't work inside this window (data.js projects marked newTab) are offered in a new tab instead
     const origin = (u) => { try { return new URL(u).origin; } catch { return ""; } };
-    const offerTab = (url, why) => confirmBox("Internet Explorer", `${why}<br><br>Open <b>${esc(origin(url).replace(/^https?:\/\//, ""))}</b> in a new tab?`, "Open in new tab", () => window.open(url, "_blank", "noopener"));
+    const offerTab = (url, why) => confirmBox("Microsoft Edge", `${why}<br><br>Open <b>${esc(origin(url).replace(/^https?:\/\//, ""))}</b> in a new tab?`, "Open in new tab", () => window.open(url, "_blank", "noopener"));
     const go = (q) => {
       const url = normalize(q), own = url !== HOME && P.projects.find((p) => p.newTab && p.url && origin(p.url) === origin(url));
       if (own) { offerTab(url, esc(own.newTab)); if (pos < 0) go(HOME); else urlIn.value = hist[pos] === HOME ? "" : hist[pos]; return; } // Cancel stays put, history unchanged
@@ -889,7 +894,7 @@
       { label: "File", items: [{ label: "Open in new tab", act: openTab }, "-", { label: "Close", act: ctx.close }] },
       { label: "View", items: () => [{ label: "Back", key: "Alt+←", disabled: pos <= 0, act: () => $b(".ieback").click() }, { label: "Forward", key: "Alt+→", disabled: pos >= hist.length - 1, act: () => $b(".iefwd").click() }, { label: "Stop", key: "Esc", disabled: !loading, act: stop }, { label: "Refresh", key: "F5", act: () => $b(".iereload").click() }, { label: "Home", act: () => go(HOME) }] },
       { label: "Favorites", items: () => [...demos.map((p) => ({ label: p.name, act: () => go(p.url) })), "-", { label: "Wikipedia", act: () => go("https://en.wikipedia.org") }] },
-      { label: "Help", items: [{ label: "About Internet Explorer", act: () => msgBox("Internet Explorer", "A real browser inside the portfolio. Sites that block being shown inside other pages are loaded through a sandboxed proxy, so most pages open here; logins and very interactive apps work best in a New tab.") }] },
+      { label: "Help", items: [{ label: "About Microsoft Edge", act: () => msgBox("Microsoft Edge", "A real browser inside the portfolio. Sites that block being shown inside other pages are loaded through a sandboxed proxy, so most pages open here; logins and very interactive apps work best in a New tab.") }] },
     ]);
     const f5 = (e) => {
       if (!ctx.isActive()) return;
@@ -1241,7 +1246,7 @@ Approximate round trip times in milli-seconds:
     reset(true);
   }
 
-  const NOTE_DEFAULT = () => `Hi! Thanks for visiting my portfolio.\n\nThis notepad is shared: everyone who visits sees the same text.\n\nThings to try:\n - Open "Command Prompt" and type help\n - Play Solitaire, Minesweeper, Snake or Brick Breaker\n - Add tasks and reminders in the Calendar\n - Browse the web in Internet Explorer\n - Draw something in Paint\n - Right-click the desktop > Properties to change the wallpaper\n\n- ${P.name}`;
+  const NOTE_DEFAULT = () => `Hi! Thanks for visiting my portfolio.\n\nThis notepad is shared: everyone who visits sees the same text.\n\nThings to try:\n - Open "Command Prompt" and type help\n - Play Solitaire, Minesweeper, Snake or Brick Breaker\n - Add tasks and reminders in the Calendar\n - Browse the web in Microsoft Edge\n - Draw something in Paint\n - Right-click the desktop > Properties to change the wallpaper\n\n- ${P.name}`;
   function renderNotepad(body, ctx) {
     const inner = chrome(body, { menus: [
       { label: "File", items: [{ label: "New", act: async () => { if (!ta.value.trim() || await confirmBox("Notepad", "Clear the shared note for everyone?", "Clear")) { ta.value = ""; queue(); } } }, { label: "Save As...", key: "Ctrl+S", act: () => download(new Blob([ta.value], { type: "text/plain" }), "note.txt") }, { label: "Reload from server", act: () => pull(true) }, "-", { label: "Exit", act: ctx.close }] },
@@ -1616,39 +1621,75 @@ Approximate round trip times in milli-seconds:
   }
   function renderPrivacy(body) {
     const inner = chrome(body, { menu: ["File", "Edit", "Format", "View", "Help"] });
-    inner.innerHTML = `<textarea class="notepad" readonly>${esc(`PRIVACY NOTICE AND TERMS OF USE
-Last updated: ${new Date().getFullYear()}
+    inner.innerHTML = `<textarea class="notepad" readonly>${esc(`PRIVACY NOTICE
+Last updated: 11 December 2026
 
-This is the personal portfolio of ${P.name} (${P.location}).
+This is my personal portfolio. I'm ${P.name}, based in India, and I'm responsible for this site. This notice explains what the site collects, why, and what you can ask me to do about it.
 
-WHAT IS STORED
-- Contact Me: your name, email, optional phone number and message. Your email
-  is verified with a one-time code first; then the message is emailed to me.
-  Nothing from the contact form is stored in a database.
-- Shared Notepad and Calendar: anything you type there is public. Everyone who
-  visits can see and change it. Please don't put personal information in them.
-- Message Board and My Pictures: posts and uploads are public, along with the
-  name you give. Anyone can delete a shared picture.
-- World leaderboards: when you finish a game, your score and the name you give
-  are saved and shown to everyone.
-- Site Statistics: this site counts page views and returning browsers. The
-  counters hold only totals, nothing about you.
-- Your browser keeps small preferences (icon layout, wallpaper, volume, your
-  name, your own best scores) in local storage. These stay on your device.
-- Hosting (Vercel) and visit analytics (Vercel Web Analytics, no cookies) see
-  anonymous technical data such as pages viewed, country and browser.
+The short version
+-----------------
+This site sets no cookies and has no ads or tracking. It counts visits with Vercel Web Analytics, which is cookie-free and anonymous. Websites shown inside the Microsoft Edge window may set their own cookies under their own policies.
 
-WHAT IS NOT DONE
-- No ads, no selling or sharing your details, no mailing lists.
+What the Contact form collects
+------------------------------
+When you send a message, I receive your name, your email address, your phone number if you give one, the subject and the message itself.
 
-YOUR CHOICES
-- Ask me to delete a message you sent: ${links.email}
-- Clear this site's local storage in your browser to reset your preferences.
+I use them only to read and reply to your message. I don't add you to a mailing list, and I don't sell or share your details with anyone for marketing.
 
-TERMS
-- The site is provided as is, for fun and to show my work.
-- Don't post abusive or illegal content in the shared Notepad, Calendar,
-  Message Board, My Pictures or leaderboard names; it may be removed.
+Your email address is checked with a 4-digit code before the message is sent. The form also has a hidden field that catches spam bots. To stop spam, the server counts attempts from your IP address for up to an hour; the counter is stored under a scrambled key, so the address itself is not kept.
+
+Who handles your message
+------------------------
+- Google (Gmail) sends the verification code and delivers your message to my inbox, where it is kept.
+
+- Google Firebase (Firestore) holds the anonymous attempt counters above, and the shared items listed below.
+
+- Vercel (vercel.com) hosts this site. Like any web host, it keeps short-lived server logs such as IP addresses and browser details.
+
+These services may process data outside India, for example in the United States.
+
+How long I keep it
+------------------
+Contact messages stay in my inbox only as long as I need them to reply, and I delete them sooner if you ask. Nothing from the Contact form is stored in the site's database.
+
+What is shared with every visitor
+---------------------------------
+These parts of the desktop are public, so please don't put personal information in them:
+- Notepad and Calendar: anyone who visits can see and change them.
+- Message Board and My Pictures: posts and uploads are shown to everyone, with the name you give. Anyone can delete a shared picture.
+- Game leaderboards: your score and the name you give are saved and shown to everyone.
+
+Site Statistics keeps only totals (page views and returning browsers), nothing about you.
+
+What stays in your browser
+--------------------------
+The desktop remembers a few things in your own browser (local storage) so it looks the same next time: your wallpaper, the desktop icon layout and anything you move or delete, sound settings, the name you give, and your own best scores and game progress. A session flag remembers that you have already seen the start-up screen in this tab.
+
+None of this is sent to me or to the server. You can remove it at any time by clearing this site's data in your browser settings.
+
+Other sites the desktop loads
+-----------------------------
+- The Microsoft Edge window shows real websites. Pages that refuse to be shown inside other sites are fetched for you through this site's own proxy, which never passes on logins, cookies or form posts. Those sites have their own privacy policies.
+
+- Links to GitHub, LinkedIn, Instagram and my other pages open those sites, which have their own privacy policies.
+
+Your rights
+-----------
+You can ask me to show you, correct or delete what I hold about you, or to stop using it. Just email me and I'll answer within 30 days. Depending on where you live, laws such as India's Digital Personal Data Protection Act 2023 or the EU GDPR give you these rights, and you can also complain to your local data protection authority.
+
+Children
+--------
+This site isn't aimed at children. If you're under 18, please ask a parent or guardian before sending me your details.
+
+Terms of use
+------------
+The site is provided as is, for fun and to show my work. Please don't post abusive or illegal content in the shared Notepad, Calendar, Message Board, My Pictures or leaderboard names; it may be removed.
+
+Changes and contact
+-------------------
+If this notice changes, I will update the date at the top.
+
+Questions or requests: ${links.email}
 `)}</textarea>`;
     inner.style.overflow = "hidden";
   }
@@ -1777,7 +1818,7 @@ TERMS
   const readList = (k) => { try { return JSON.parse(store.lget(k) || "[]").filter((id) => APPS[id]); } catch { return []; } };
   let trash = readList("xp-trash"), extra = readList("xp-desk-extra"), gone = readList("xp-gone");
   let ICONS = [], iconEls = [];
-  const CELL_W = 84, CELL_H = 86, PAD = 6;
+  const CELL_W = 75, CELL_H = 75, PAD = 6; // the real XP icon grid is 75x75
   function buildIcons() {
     ICONS = [...new Set(["computer", ...DESKTOP, ...extra])].filter((id) => !trash.includes(id) && !gone.includes(id));
     iconsEl.innerHTML = ICONS.map((id) => `<div class="dicon" tabindex="0" data-id="${id}" role="button" aria-label="${esc(DESK_LABEL[id] || APPS[id].title)}">${I[APPS[id].icon]}<span>${esc(DESK_LABEL[id] || APPS[id].title)}</span></div>`).join("");
@@ -1820,9 +1861,9 @@ TERMS
     const R = rows(), C = cols(), taken = new Set();
     // keep saved spots that still fit on screen, then flow the rest top-to-bottom
     ICONS.forEach((id) => { const p = iconPos[id]; if (p && p.c < C && p.r < R && !taken.has(cellKey(p.c, p.r))) taken.add(cellKey(p.c, p.r)); else delete iconPos[id]; });
-    // like real XP: Recycle Bin lives in the bottom-right corner unless the user moved it
+    // Recycle Bin sits in the fourth column, second row, unless the user moved it
     if (ICONS.includes("recycle") && !iconPos.recycle) {
-      let c = C - 1, r = R - 1; while (taken.has(cellKey(c, r)) && r > 0) r--;
+      let c = Math.min(3, C - 1), r = Math.min(1, R - 1); while (taken.has(cellKey(c, r)) && r < R - 1) r++;
       iconPos.recycle = { c, r }; taken.add(cellKey(c, r));
     }
     let n = 0;
@@ -1980,7 +2021,7 @@ TERMS
 
   // ---------------- Start menu ----------------
   const sm = $("#startMenu"), startBtn = $("#startBtn");
-  const left = [["ie", "Internet Explorer", "Browse the web"], ["contact", "Contact Me", "Send me a message"], null, ["about", "About Me"], ["resume", "Resume"], ["projects", "My Projects"], ["cmd", "Command Prompt"], ["msn", "MSN Messenger"], ["wmp", "Windows Media Player"], ["paint", "Paint"]];
+  const left = [["ie", "Microsoft Edge", "Browse the web"], ["contact", "Contact Me", "Send me a message"], null, ["about", "About Me"], ["resume", "Resume"], ["projects", "My Projects"], ["cmd", "Command Prompt"], ["msn", "MSN Messenger"], ["wmp", "Windows Media Player"], ["paint", "Paint"]];
   $("#smLeft").innerHTML = left.map((x) => x ? `<li data-open="${x[0]}" tabindex="0" role="menuitem">${I[APPS[x[0]].icon]}<span>${x[2] ? `<b>${x[1]}</b><small>${x[2]}</small>` : x[1]}</span></li>` : "<hr>").join("") + `<hr><li class="sm-all" id="smAll" tabindex="0" role="menuitem" aria-haspopup="true"><b>All Programs</b><i class="sm-go">▶</i></li>`;
   $("#smRight").innerHTML = [
     `<li data-open="computer" tabindex="0" role="menuitem">${I.computer}<b>My Computer</b></li>`, `<li data-open="pictures" tabindex="0" role="menuitem">${I.pictures}My Pictures</li>`, `<li data-open="games" tabindex="0" role="menuitem">${I.games}Games</li>`, `<li data-open="calendar" tabindex="0" role="menuitem">${I.calendar}Calendar</li>`, `<li data-open="board" tabindex="0" role="menuitem">${I.board}Message Board</li>`, `<li data-open="stats" tabindex="0" role="menuitem">${I.stats}Site Statistics</li>`, "<hr>",
@@ -2449,16 +2490,16 @@ TERMS
     const s1 = await pauseStep(2800, run); if (s1 === null) return;
     toLogin(run);
   }
-  function toLogin(run) { if (run === flow) show("#login"); }
+  function toLogin(run) { if (run === flow) { show("#login"); XPS.play("startup"); } } // XP plays its startup chime when the Welcome screen appears
   async function logon() {
     const first = store.get("xp-logged") !== "1", run = ++flow;
     if (first) {
-      welcomeScreen("welcome", "Loading your personal settings..."); XPS.play("logon");
+      welcomeScreen("welcome", "Loading your personal settings...");
       if (await pauseStep(1500, run) === null) return;
     }
     show("#desktop"); store.set("xp-logged", "1");
     if (first) {
-      XPS.play("startup"); desktopEl.classList.add("arrive"); setTimeout(() => desktopEl.classList.remove("arrive"), 1500);
+      XPS.play("logon"); desktopEl.classList.add("arrive"); setTimeout(() => desktopEl.classList.remove("arrive"), 1500);
       if (store.lget("xp-toured") !== "1") { store.lset("xp-toured", "1"); setTimeout(() => notify("Take a tour of Portfolio XP", "Click here to see what this computer can do.", { ms: 12000, onClick: () => openApp("help") }), 2600); }
     }
     if (!store.get("xp-welcomed")) { store.set("xp-welcomed", "1"); setTimeout(() => openApp("about"), 300); }

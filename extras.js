@@ -644,7 +644,7 @@
     const canDelete = (it) => !!it && (it.shared || it.local);
     function renderGrid() {
       stopShow(); ctx.setTitle?.("My Pictures");
-      tb.innerHTML = `<button class="o">Open picture from your computer...</button><button class="gdel"${canDelete(items[sel]) ? "" : " disabled"}>Delete</button><span class="muted" style="margin-left:6px">or drag pictures here</span>`;
+      tb.innerHTML = `<button class="gss"${items.length ? "" : " disabled"}>&#9654; View as a slide show</button><button class="o">Open picture from your computer...</button><button class="gdel"${canDelete(items[sel]) ? "" : " disabled"}>Delete</button><span class="muted" style="margin-left:6px">or drag pictures here</span>`;
       main.innerHTML = items.length ? `<div class="grid">${items.map((it, i) => `<div class="th${i === sel ? " sel" : ""}" data-i="${i}" title="${esc(tip(it))}"><div class="im"><img ${it.src ? `src="${esc(it.src)}"` : `data-lazy="${i}"`} alt="" draggable="false" loading="lazy"></div><span>${esc(it.title)}</span></div>`).join("")}</div>`
         : `<div class="empty">This folder is empty.<br>Open or drop pictures to view them.</div>`;
       // load shared thumbnails only when they scroll into view
@@ -683,6 +683,7 @@
       if (show) { stopShow(); } else if (items.length > 1) show = setInterval(() => ctx.isVisible() && step(1), 3000);
       renderViewer(); paintStatus();
     };
+    const startShow = () => { if (!items.length) return; if (view !== "viewer") open(sel); if (!show) toggleShow(); };
     async function del(i = view === "viewer" ? idx : sel) {
       const it = items[i]; if (!it) return;
       if (!canDelete(it)) return ctx.sys?.msg?.("Picture and Fax Viewer", "Built-in pictures can't be deleted.");
@@ -722,7 +723,7 @@
 
     tb.addEventListener("click", (e) => {
       const b = e.target.closest("button"); if (!b || b.disabled) return; const c = b.className;
-      if (c === "o") openIn(); else if (c === "gdel") del(); else if (c === "pv") step(-1); else if (c === "nx") step(1);
+      if (c === "o") openIn(); else if (c === "gss") { sel = 0; startShow(); } else if (c === "gdel") del(); else if (c === "pv") step(-1); else if (c === "nx") step(1);
       else if (c === "fit") { fit = !fit; applyImg(); } else if (c === "rl") { rot = (rot + 3) % 4; applyImg(); } else if (c === "rr") { rot = (rot + 1) % 4; applyImg(); }
       else if (c === "ss") toggleShow(); else if (c === "del") del(); else if (c === "bk") back();
     });
@@ -751,7 +752,7 @@
     mkBar(ctx, body, [
       { label: "File", items: [{ label: "Open picture from your computer...", act: openIn }, "-", { label: "Close", act: () => ctx.close() }] },
       { label: "View", items: () => [{ label: "Thumbnails", check: view === "grid", act: () => view === "viewer" && back() },
-        { label: "Slide Show", disabled: items.length < 2, act: () => { if (view !== "viewer") open(sel); if (!show) toggleShow(); } },
+        { label: "Slide Show", disabled: !items.length, act: startShow },
         { label: "Refresh", act: () => refresh() }] },
       { label: "Help", items: [{ label: "About Picture and Fax Viewer", act: () => ctx.sys?.msg?.("Picture and Fax Viewer", "Pictures you open are resized and shared with everyone who visits this desktop.") }] },
     ]);

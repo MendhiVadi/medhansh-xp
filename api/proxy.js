@@ -1,4 +1,4 @@
-// Lets the in-site Internet Explorer show sites that refuse to be framed.
+// Lets the in-site Microsoft Edge show sites that refuse to be framed.
 // GET /api/proxy?url=https://example.com           -> the page's HTML with a <base> tag and small shims, served sandboxed
 // GET /api/proxy?url=https://example.com&check=1   -> { frameable, url } (does the site allow framing?)
 // Only the top-level HTML goes through here; images, CSS, scripts and API calls go straight to the site. Proxying those
@@ -22,7 +22,7 @@ const blocked = new BlockList();
 [["::", 96], ["64:ff9b::", 96], ["2001::", 32], ["2001:db8::", 32], ["2002::", 16], ["fc00::", 7], ["fe80::", 10], ["ff00::", 8]].forEach(([a, p]) => blocked.addSubnet(a, p, "ipv6"));
 const privateIP = (ip) => { const a = ip.split("%")[0]; return blocked.check(a, isIP(a) === 6 ? "ipv6" : "ipv4"); };
 // a current desktop browser, so sites send the page they'd send a visitor (some refuse unknown or ancient browsers)
-const HEADERS = { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36", Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8", "Accept-Language": "en-US,en;q=0.9", "Upgrade-Insecure-Requests": "1" };
+const HEADERS = { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 Edg/131.0.0.0", Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8", "Accept-Language": "en-US,en;q=0.9", "Upgrade-Insecure-Requests": "1" };
 const esc = (s) => String(s).replace(/[<>&"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[c]));
 // a page that tells the Explorer window why it failed, so it can offer a new tab
 const failPage = (kind, text) => `<!doctype html><meta charset="utf-8"><p style="font:13px Tahoma,sans-serif;padding:16px">${esc(text)}</p><script>parent.postMessage({xpFail:${JSON.stringify(kind)}},"*")</script>`;
@@ -95,9 +95,9 @@ const frameable = (h) => {
     res.setHeader("Cache-Control", "no-store");
     // GET only: relaying form posts would turn this into an anonymous posting relay, so those open in a new tab instead
     if (req.method !== "GET") { res.setHeader("Allow", "GET"); return res.status(405).send("Method not allowed"); }
-    // only the portfolio's own Internet Explorer window may use this; otherwise any page could be shown under this domain
+    // only the portfolio's own Microsoft Edge window may use this; otherwise any page could be shown under this domain
     const site = req.headers["sec-fetch-site"];
-    if (site && site !== "same-origin") return res.status(403).send("This address only works inside the portfolio's Internet Explorer.");
+    if (site && site !== "same-origin") return res.status(403).send("This address only works inside the portfolio's Microsoft Edge.");
     if (throttled(req, "proxy", 60, 60 * 1000)) return res.status(429).send("Too many pages. Wait a moment.");
     const raw = String(req.query?.url || ""), check = !!req.query?.check, until = Date.now() + DEADLINE_MS;
     const page = (kind, text, code = 200) => { res.setHeader("Content-Type", "text/html; charset=utf-8"); res.setHeader("Content-Security-Policy", "sandbox allow-scripts; frame-ancestors 'self'"); return res.status(code).send(failPage(kind, text)); };
@@ -133,7 +133,7 @@ const frameable = (h) => {
     } catch (e) {
       console.error("proxy", e.message);
       if (check) return res.status(200).json({ frameable: false, timeout: e.code === "ETIMEOUT" });
-      return page(e.code === "ETIMEOUT" ? "timeout" : "error", "Internet Explorer cannot display the webpage. " + e.message, 502);
+      return page(e.code === "ETIMEOUT" ? "timeout" : "error", "Microsoft Edge can't display the webpage. " + e.message, 502);
     }
   }
   return handler;

@@ -6,7 +6,7 @@
 //           the dimmed back end
 // 13.6-61s  03 APPS (ends sooner if the swarm finishes): real app windows, two or three at a time, each outlined as a wireframe, painted top to bottom and filled in
 //           piece by piece with a job for every agent (mines carried from a crate, a joker drawn by hand, wrong calendar digits
-//           replaced by numbers flung from below, colours carried from a palette to Paint's colour bar and a pixel picture painted, Internet Explorer opening the Instagram profile); a window is
+//           replaced by numbers flung from below, colours carried from a palette to Paint's colour bar and a pixel picture painted, Microsoft Edge opening the Instagram profile); a window is
 //           minimised once its swarm is done with it
 // then 7.7s 04 FINAL TOUCHES: the windows fly away, the wallpaper opens from the first click, icons, taskbar and tray are placed, the
 //           swarm flies home into the Start button and the live desktop takes over
@@ -134,7 +134,7 @@
 .rb-app .cal.rb-callines > button, .rb-app .cal.rb-callines > span { outline: 1px solid #c9d8ee; outline-offset: 0; border-radius: 0; }
 .rb-app .rb-dg { display: inline-block; font-style: normal; transition: color .3s; }
 .rb-app .rb-dg.rb-gap, .rb-app .rb-nodg .rb-dg { visibility: hidden; }
-/* the Instagram page Internet Explorer opens */
+/* the Instagram page Microsoft Edge opens */
 .rb-ig { position: absolute; inset: 0; overflow: hidden; background: #fff; color: #262626; font: 12px/1.4 "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; text-align: left; }
 .rb-ig-top { height: 36px; border-bottom: 1px solid #dbdbdb; display: flex; align-items: center; gap: 14px; padding: 0 18px; }
 .rb-ig-logo { font: italic 700 21px "Segoe Script", "Brush Script MT", "Snell Roundhand", cursive; }
@@ -326,7 +326,7 @@
   const APP_IDS = ["cmd", "paint", "projects", "msn", "calendar", "mine", "solitaire", "ie", "snake", "about"];
   // where each window goes: left and right alternate, so a small window on one side is never hidden by the next one
   const APP_SPOT = [[.28, .42], [.72, .36], [.26, .64], [.78, .62], [.7, .38], [.3, .6], [.74, .36], [.26, .5], [.74, .6], [.58, .5]];
-  // the Instagram profile Internet Explorer opens. Instagram refuses to be framed and the show never touches the network,
+  // the Instagram profile Microsoft Edge opens. Instagram refuses to be framed and the show never touches the network,
   // so this is a drawing of the page: a light-mode drawing with the text and counts copied from the real profile (the "Followed by" list is left out on purpose);
   // the profile picture, highlights and post are stand-ins.
   const IG = { handle: "mendhi_vadi", name: "Medhansh", note: "Mughe kya mai to batak hu", posts: 1, followers: 456, following: 532,
@@ -1186,7 +1186,7 @@
           await wait(700 * k);
           prog?.classList.add("hidden"); throb?.classList.remove("on");
           if (stat) stat.textContent = "Done";
-          if (ttl) ttl.textContent = `${IG.name} (@${IG.handle}) • Instagram - Internet Explorer`;
+          if (ttl) ttl.textContent = `${IG.name} (@${IG.handle}) • Instagram - Microsoft Edge`;
           home.innerHTML = html;
           const parts = [...home.querySelectorAll(".rb-igp")];
           parts.forEach((e) => e.classList.add("rb-hide"));

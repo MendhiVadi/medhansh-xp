@@ -13,10 +13,18 @@ window.PROFILE = {
   tagline: "Computer science, machine learning and data analytics, with an out-of-the-box approach.",
   summary: "AI/ML-focused computer science student at VIT Bhopal and founder of Yap-less. Builds production systems (a secure WhatsApp automation platform deployed at KC Degree College), autonomous-driving agents in CARLA, real-time computer vision and research on news sentiment and stock prediction. Seeking research, programming and data analysis internships.",
   bio: [
-    "Hi! I'm Medhansh, a sophomore at VIT Bhopal with a focused interest in computer science, machine learning and data analytics.",
-    "I'm an out-of-the-box thinker with a track record of applying unique perspectives to complex problems, from secure messaging platforms and a CARLA self-driving agent to real-time computer vision and research on news sentiment and stock prediction.",
-    "I'm looking to contribute research, programming and data analysis skills to an internship or collaborative project."
+    "Hi! I'm Medhansh, a computer science sophomore at VIT Bhopal. I like taking machine learning and data analytics out of the notebook and into things people can actually use.",
+    "I founded Yap-less and build production software alongside my degree: a secure WhatsApp automation platform now running at KC Degree College, a self-driving agent in the CARLA simulator, real-time computer vision tools, and research on whether news sentiment improves stock prediction.",
+    "I'm looking for research, programming and data analysis internships, and for people to build interesting things with."
   ],
+  // the four tiles at the top of About Me
+  highlights: [
+    { v: "99.8%ile", l: "MH-CET 2025 (rank under 600)" },
+    { v: "B.Tech CS", l: "VIT Bhopal, 2025 - 2029" },
+    { v: "Best Delegate", l: "Model UN, 2024" },
+    { v: "Live", l: "Deployed at KC Degree College" }
+  ],
+  focus: ["Machine & deep learning", "Computer vision", "Autonomous driving agents", "Data analysis & visualization", "Secure full-stack apps"],
   education: [
     { school: "VIT Bhopal University", degree: "B.Tech, Computer Science", years: "Aug 2025 - Jul 2029", detail: "Expected CGPA: 8.5 - 9 · Bhopal, Madhya Pradesh",
       points: ["Coursework: Coding logic & languages; Machine & Deep Learning; Calculus, Probability, Statistics & Advanced Linear Algebra; Data Science, Data Visualization & Agentic AI",
@@ -26,7 +34,7 @@ window.PROFILE = {
   ],
   experience: [
     { title: "Founder & CEO", org: "Yap-less", location: "Navi Mumbai", years: "2026 - Present",
-      points: ["Founded Yap-less and lead product, engineering and strategy. (More details and website coming soon.)"] },
+      points: ["Founded Yap-less and lead product, engineering and strategy. "] },
     { title: "Freelance Software Engineer", org: "Security'26 & Club-Desk", location: "Churchgate, Mumbai", years: "Jun 2026 - Present",
       points: [
         "Developed a secure WhatsApp automation system on the Meta WhatsApp Cloud API for personalized notifications, reminders and appointment updates.",
@@ -68,9 +76,12 @@ window.PROFILE = {
     { name: "Medinator", year: "2026", stack: ["TypeScript", "React", "Vite", "Supabase", "Vercel"],
       desc: "Clinical reasoning practice for medical students (MBBS finals / NEET-PG): simulated patient cases scored against an information-gain benchmark, one-minute Rapid Fire diagnosis, exam-style MCQs, spaced-repetition flashcards and an Akinator-style Bayesian diagnosis game, with user and campus leaderboards.",
       github: "https://github.com/MendhiVadi/Medinator", url: "https://medinator-zeta.vercel.app" },
+    { name: "Ironman", year: "2026", stack: ["TypeScript", "Expo", "React Native", "Kotlin", "Supabase", "SQLite"],
+      desc: "Personal Android run tracker with a voice pace coach: filtered GPS metrics, pace-band cues spoken as you run, splits and stretch insights, a Wear OS watch companion for heart rate, hands-free voice commands, and cloud backup.",
+      github: "https://github.com/MendhiVadi/ironman", url: "" },
     { name: "Pretty City", year: "2026", stack: ["JavaScript", "Three.js", "Vite", "Python", "Overture Maps", "DuckDB"],
       desc: "Interactive 3D model of Greater Mumbai in the browser, built from open Overture Maps data: buildings and roads in true proportion, smooth on phones, with time of day, night lighting, labels and search. (In progress.)",
-      github: "", url: "", resume: false },
+      github: "", url: "https://pretty-city-alpha.vercel.app", resume: false },
     { name: "Sleep Apnea from ECG", year: "2026", stack: ["Python", "Machine Learning", "Deep Learning (1D-CNN)", "Signal Processing", "PhysioNet"],
       desc: "Sleep apnea screening from a single-lead ECG: per-minute apnea detection and an estimated AHI, tested on unseen people and unseen datasets (Apnea-ECG, UCDDB, PhysioNet 2018), with a calibrated \"refer for a sleep study\" option when unsure. Research paper and demo dashboard in progress.",
       github: "", url: "", resume: false },
@@ -80,7 +91,7 @@ window.PROFILE = {
     { name: "Vision Assist", year: "2026", stack: ["Python", "YOLO (Ultralytics)", "Computer Vision", "Text-to-Speech"],
       desc: "Real-time webcam scene description for visually impaired users: detects objects with YOLO and says what it sees and where (\"very close: a person ahead, two chairs on the left\"), as a web app with an API or a desktop app.",
       github: "https://github.com/MendhiVadi/vision-assist", url: "https://vision-assist-two.vercel.app",
-      newTab: "Vision Assist uses your camera, and browsers only allow that on its own page, not inside Internet Explorer here." },
+      newTab: "Vision Assist uses your camera, and browsers only allow that on its own page, not inside Microsoft Edge here." },
     { name: "Asteroid Watch", year: "2026", stack: ["TypeScript", "Vite", "3D Graphics", "Python", "Orbital Mechanics"],
       desc: "3D browser dashboard of 42,670 known near-Earth asteroids from NASA JPL data. Fast Kepler orbits for every object, accurate N-body simulation for the one you pick, and impact / approaching / receding screening to 2100.",
       github: "https://github.com/MendhiVadi/asteroid-watch", url: "" },
@@ -105,7 +116,7 @@ window.PROFILE = {
     linkedin: "https://www.linkedin.com/in/medhansh-khattar-635271366",
     instagram: "https://www.instagram.com/mendhi_vadi/",   // opens in a new tab (Instagram refuses to be framed)
     twitter: "",                                           // optional: leave empty to hide
-    yapless: "",                                           // Yap-less site: shows "coming soon" until you add a URL
+    yapless: "https://yaples.in",                                        // Yap-less site: shows "coming soon" until you add a URL
     website: "",                                           // optional: leave empty to hide
     resumePdf: "resume.pdf"                                // exported from the Google Doc resume
   }
