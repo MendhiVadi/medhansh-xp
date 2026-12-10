@@ -17,12 +17,12 @@ window.PROFILE = {
     "I founded Yap-less and build production software alongside my degree: a secure WhatsApp automation platform now running at KC Degree College, a self-driving agent in the CARLA simulator, real-time computer vision tools, and research on whether news sentiment improves stock prediction.",
     "I'm looking for research, programming and data analysis internships, and for people to build interesting things with."
   ],
-  // the four tiles at the top of About Me
+  // the four tiles at the top of About Me; each opens its href in a new tab, or its project in My Projects
   highlights: [
-    { v: "99.8%ile", l: "MH-CET 2025 (rank under 600)" },
-    { v: "B.Tech CS", l: "VIT Bhopal, 2025 - 2029" },
-    { v: "Best Delegate", l: "Model UN, 2024" },
-    { v: "Live", l: "Deployed at KC Degree College" }
+    { v: "B.Tech CS", l: "VIT Bhopal, 2025 - 2029", href: "https://www.linkedin.com/in/medhansh-khattar-635271366" },
+    { v: "Yap-less", l: "Founder & CEO", href: "https://yaples.in" },
+    { v: "Research paper", l: "Autonomous driving in CARLA", project: "Autonomous Driving Agent" },   // opens that project in My Projects; or give an href
+    { v: "QR samVITya", l: "samVITya '26, VIT Bhopal", href: "" }   // TODO: add the link
   ],
   focus: ["Machine & deep learning", "Computer vision", "Autonomous driving agents", "Data analysis & visualization", "Secure full-stack apps"],
   education: [
@@ -35,7 +35,7 @@ window.PROFILE = {
   experience: [
     { title: "Founder & CEO", org: "Yap-less", location: "Navi Mumbai", years: "2026 - Present",
       points: ["Founded Yap-less and lead product, engineering and strategy. "] },
-    { title: "Freelance Software Engineer", org: "Security'26 & Club-Desk", location: "Churchgate, Mumbai", years: "Jun 2026 - Present",
+    { title: "Freelance Software Engineer", org: "Security'26 & Yap-less", location: "Churchgate, Mumbai", years: "Jun 2026 - Present",
       points: [
         "Developed a secure WhatsApp automation system on the Meta WhatsApp Cloud API for personalized notifications, reminders and appointment updates.",
         "Built web platform features including user authentication, account management and role-based access control.",
@@ -49,8 +49,9 @@ window.PROFILE = {
   ],
   achievements: [
     "99.8 percentile (Rank under 600) - MH-CET state entrance examination (2025)",
-    "Best Delegate - Apeejay High School Model UN Conference (2024)",
+    "Best Delegate - Apeejay High School Model UN Conference (Class 11, 2024)",
     "Special Mention - Apeejay High School Model UN Conference (2023)",
+    "Rank 13 - State Chess Championship",
     "Rank 24/450 - District Chess Championship (2023)",
     "Rank 11/450 - District Chess Championship (2022)",
     "Rank 43/400 - District Chess Championship (2018)"
@@ -101,7 +102,7 @@ window.PROFILE = {
     { name: "Carbon Logistics", year: "2026", stack: ["React", "Vite", "Firebase", "Vercel", "Live ADS-B data"],
       desc: "India-focused multimodal shipping planner that compares routes, modes, cost, ETA and emissions, with live flight positions, timetable-based train and ferry tracking, and secure owner-scoped parcel bookings.",
       github: "", url: "https://carbon-logistics.vercel.app" },
-    { name: "Club-Desk WhatsApp Platform", year: "2026", stack: ["WhatsApp Cloud API", "Firebase", "Vercel", "Cloudflare"],
+    { name: "Yap-less WhatsApp Platform", year: "2026", stack: ["WhatsApp Cloud API", "Firebase", "Vercel", "Cloudflare"],
       desc: "Secure WhatsApp automation for notifications, reminders and appointments with authentication and role-based access; deployed at KC Degree College, Mumbai. (Private client project.)",
       github: "", url: "", resume: false },
     { name: "News Sentiment & Stocks", year: "2026", stack: ["Python", "FinBERT", "Machine Learning"],

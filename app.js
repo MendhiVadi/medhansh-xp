@@ -92,20 +92,6 @@
       const j = await fetch(`${FS}/scores/${encodeURIComponent(game)}:runQuery${FB.apiKey ? `?key=${FB.apiKey}` : ""}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ structuredQuery: { from: [{ collectionId: "entries" }], orderBy: [{ field: { fieldPath: "score" }, direction: asc ? "ASCENDING" : "DESCENDING" }], limit: n } }) }).then((r) => (r.ok ? r.json() : Promise.reject(r)));
       this.set(true); return j.filter((x) => x.document).map((x) => dec(x.document));
     },
-    // visit counters use server-side increments so concurrent visitors never overwrite each other
-    async count(ids, visitor) {
-      const base = `projects/${FB.projectId}/databases/(default)/documents/stats/`;
-      const writes = ids.map((id) => ({ transform: { document: base + id, fieldTransforms: [{ fieldPath: "views", increment: { integerValue: "1" } }, { fieldPath: "visitors", increment: { integerValue: visitor[id] ? "1" : "0" } }] } }));
-      const r = await fetch(`${FS.replace(/\/documents$/, "")}/documents:commit${FB.apiKey ? `?key=${FB.apiKey}` : ""}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ writes }) });
-      if (!r.ok) throw new Error("count failed");
-    },
-    async stats(ids) {
-      const base = `projects/${FB.projectId}/databases/(default)/documents/stats/`;
-      const r = await fetch(`${FS}:batchGet${FB.apiKey ? `?key=${FB.apiKey}` : ""}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ documents: ids.map((i) => base + i) }) });
-      if (!r.ok) throw new Error("stats failed");
-      this.set(true);
-      const out = {}; (await r.json()).forEach((x) => { if (x.found) { const d = dec(x.found); out[d.id] = d; } }); return out;
-    },
     async board(n = 50) {
       const j = await fetch(`${FS}:runQuery${FB.apiKey ? `?key=${FB.apiKey}` : ""}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ structuredQuery: { from: [{ collectionId: "board" }], orderBy: [{ field: { fieldPath: "createdAt" }, direction: "DESCENDING" }], limit: n } }) }).then((r) => (r.ok ? r.json() : Promise.reject(r)));
       this.set(true); return j.filter((x) => x.document).map((x) => dec(x.document));
@@ -171,7 +157,6 @@
     privacy: `<svg viewBox="0 0 32 32"><path d="M16 3l11 4v8c0 7-5 12-11 14C10 27 5 22 5 15V7z" fill="#5aa83a" stroke="#2e6a12"/><path d="M11 16l4 4 7-8" stroke="#fff" stroke-width="2.6" fill="none"/></svg>`,
     pinball: `<svg viewBox="0 0 32 32"><rect x="6" y="2" width="20" height="28" rx="4" fill="#1a1450" stroke="#888"/><circle cx="12" cy="10" r="3" fill="#e5410c"/><circle cx="20" cy="9" r="3" fill="#f2a900"/><circle cx="16" cy="15" r="3" fill="#1e7ae6"/><path d="M9 25l5 2M23 25l-5 2" stroke="#ddd" stroke-width="2" stroke-linecap="round"/><circle cx="17" cy="21" r="1.6" fill="#fff"/></svg>`,
     spider: `<svg viewBox="0 0 32 32"><rect x="4" y="6" width="15" height="21" rx="2" fill="#2f5fd0" stroke="#123" transform="rotate(-12 11 16)"/><rect x="12" y="5" width="15" height="21" rx="2" fill="#fff" stroke="#333"/><circle cx="19.5" cy="15.5" r="3" fill="#111"/><path d="M15 12l2 2M24 12l-2 2M14.5 16h2M24.5 16h-2M15 20l2-2M24 20l-2-2" stroke="#111"/></svg>`,
-    stats: `<svg viewBox="0 0 32 32"><rect x="4" y="4" width="24" height="24" rx="2" fill="#fff" stroke="#4a6fa0"/><rect x="8" y="17" width="4" height="8" fill="#1e7ae6"/><rect x="14" y="11" width="4" height="14" fill="#5aa83a"/><rect x="20" y="7" width="4" height="18" fill="#f2a900"/></svg>`,
     board: `<svg viewBox="0 0 32 32"><rect x="3" y="4" width="26" height="22" rx="2" fill="#c9a26b" stroke="#7a5a2e"/><rect x="6" y="7" width="9" height="8" fill="#fff59d" transform="rotate(-4 10 11)"/><rect x="17" y="8" width="9" height="8" fill="#b3e5fc" transform="rotate(5 21 12)"/><rect x="9" y="17" width="10" height="7" fill="#f8bbd0" transform="rotate(2 14 20)"/><circle cx="10" cy="8" r="1.2" fill="#d0362f"/><circle cx="21" cy="9" r="1.2" fill="#1e7ae6"/><circle cx="14" cy="18" r="1.2" fill="#5aa83a"/></svg>`,
     rebuild: `<svg viewBox="0 0 32 32"><defs><linearGradient id="rbig" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset=".55" stop-color="#a78bfa"/><stop offset="1" stop-color="#f472b6"/></linearGradient></defs><path d="M16 29l13-6.5L16 16 3 22.5z" fill="#06263a" stroke="#22d3ee"/><path d="M16 23.5l13-6.5L16 10.5 3 17z" fill="#1e1b4b" stroke="#a78bfa"/><path d="M16 18l13-6.5L16 5 3 11.5z" fill="url(#rbig)" stroke="#fff" stroke-width=".8"/><path d="M25.5 2.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" fill="#fff"/></svg>`,
     yapless: `<svg viewBox="0 0 32 32"><rect x="3" y="5" width="26" height="19" rx="6" fill="#ff7a32"/><path d="M10 24l-2 5 7-5" fill="#ff7a32"/><path d="M10 12h12M10 17h7" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>`,
@@ -179,7 +164,7 @@
 
   Object.assign(I, window.XPICONS || {}); // glossy Luna-style redraws from icons.js win over the flat fallbacks above
   // classic Windows XP icon pictures (icons-xp/) replace the drawn ones where there is a matching original
-  const XPPNG = { computer: "my-computer", user: "user-accounts", folder: "folder-closed", project: "folder-closed", doc: "txt", privacy: "txt", resume: "wordpad", mail: "email", cmd: "command-prompt", mine: "minesweeper", msn: "msn-messenger", recycle: "recycle-bin-empty", notepad: "notepad", paint: "paint", help: "help-and-support", solitaire: "solitaire", games: "game-controller", display: "desktop", showdesk: "desktop", calc: "calculator", wmp: "windows-media-player-10", pictures: "my-pictures", taskmgr: "task-manager", control: "control-panel", search: "search", pinball: "pinball", spider: "spider-solitaire", stats: "performance" };
+  const XPPNG = { computer: "my-computer", user: "user-accounts", folder: "folder-closed", project: "folder-closed", doc: "txt", privacy: "txt", resume: "wordpad", mail: "email", cmd: "command-prompt", mine: "minesweeper", msn: "msn-messenger", recycle: "recycle-bin-empty", notepad: "notepad", paint: "paint", help: "help-and-support", solitaire: "solitaire", games: "game-controller", display: "desktop", showdesk: "desktop", calc: "calculator", wmp: "windows-media-player-10", pictures: "my-pictures", taskmgr: "task-manager", control: "control-panel", search: "search", pinball: "pinball", spider: "spider-solitaire" };
   for (const [k, f] of Object.entries(XPPNG)) I[k] = `<svg viewBox="0 0 32 32"><image href="icons-xp/${f}.png" width="32" height="32"/></svg>`;
 
   // ---------------- Apps ----------------
@@ -209,7 +194,6 @@
     control:  { title: "Control Panel", icon: "control", w: 600, h: 420, render: (b, c) => renderControl(b, c) },
     run:      { title: "Run", icon: "run", w: 360, h: 190, render: (b, c) => renderRun(b, c) },
     search:   { title: "Search Results", icon: "search", w: 560, h: 420, render: (b, c) => renderSearch(b, c) },
-    stats:    { title: "Site Statistics", icon: "stats", w: 520, h: 400, render: (b, c) => renderStats(b, c) },
     board:    { title: "Message Board", icon: "board", w: 360, h: 480, render: (b, c) => renderBoard(b, c) },
     help:     { title: "Help and Support Center", icon: "help", w: 640, h: 460, render: (b, c) => renderHelp(b, c) },
     privacy:  { title: "Privacy.txt - Notepad", icon: "privacy", w: 560, h: 440, render: (b, c) => renderPrivacy(b, c) },
@@ -235,8 +219,8 @@
     dead: `<svg viewBox="0 0 20 20">${faceBase}<path d="M5.500 6.500l3 3m0-3l-3 3M11.500 6.500l3 3m0-3l-3 3" stroke="#000" stroke-width="1.200"/><path d="M5.500 15c1.500-3 7.500-3 9 0" fill="none" stroke="#000" stroke-width="1.200"/></svg>`,
     cool: `<svg viewBox="0 0 20 20">${faceBase}<path d="M3 7h14" stroke="#000"/><path d="M4.500 7h4.500l-.5 3h-3.500zM11 7h4.500l-.5 3h-3.500z"/><path d="M6 13c1.500 2.500 6.500 2.500 8 0" fill="none" stroke="#000" stroke-width="1.200"/></svg>`,
   };
-  const DESKTOP = ["about", "projects", "pictures", "resume", "contact", "ie", "wmp", "cmd", "calendar", "notepad", "paint", "games", "msn", "stats", "board", "rebuild", "reset", "recycle"]; // flows down the columns in this order, like the reference XP desktop
-  const DESK_LABEL = { rebuild: "Visual Rebuild", stats: "Site Stats", board: "Message Board", reset: "Reset Desktop", pinball: "3D Pinball", spider: "Spider Solitaire", calc: "Calculator", wmp: "Media Player", pictures: "My Pictures", taskmgr: "Task Manager", control: "Control Panel", run: "Run", search: "Search", help: "Help and Support", privacy: "Privacy", about: "About Me", resume: "Resume", projects: "My Projects", contact: "Contact Me", ie: "Microsoft Edge", cmd: "Command Prompt", msn: "MSN Messenger", mine: "Minesweeper", paint: "Paint", notepad: "Notepad", recycle: "Recycle Bin", computer: "My Computer", games: "Games", calendar: "Calendar", solitaire: "Solitaire", snake: "Snake", breakout: "Brick Breaker", display: "Display" };
+  const DESKTOP = ["about", "projects", "pictures", "resume", "contact", "ie", "wmp", "cmd", "calendar", "notepad", "paint", "games", "msn", "board", "rebuild", "reset", "recycle"]; // flows down the columns in this order, like the reference XP desktop
+  const DESK_LABEL = { rebuild: "Visual Rebuild", board: "Message Board", reset: "Reset Desktop", pinball: "3D Pinball", spider: "Spider Solitaire", calc: "Calculator", wmp: "Media Player", pictures: "My Pictures", taskmgr: "Task Manager", control: "Control Panel", run: "Run", search: "Search", help: "Help and Support", privacy: "Privacy", about: "About Me", resume: "Resume", projects: "My Projects", contact: "Contact Me", ie: "Microsoft Edge", cmd: "Command Prompt", msn: "MSN Messenger", mine: "Minesweeper", paint: "Paint", notepad: "Notepad", recycle: "Recycle Bin", computer: "My Computer", games: "Games", calendar: "Calendar", solitaire: "Solitaire", snake: "Snake", breakout: "Brick Breaker", display: "Display" };
 
   // Games live in games.js and are fetched only when first opened
   let gamesReady;
@@ -642,13 +626,14 @@
       <div class="ex-main doc">
         <div class="about-head">${avatar()}
           <div><h1>${esc(P.name)}</h1><div class="muted">${esc(P.role)}${P.subtitle ? " · " + esc(P.subtitle) : ""} · ${esc(P.location)}</div><p style="margin:6px 0 0">${esc(P.tagline)}</p></div></div>
-        ${(P.highlights || []).length ? `<div class="about-stats">${P.highlights.map((h) => `<div><b>${esc(h.v)}</b><span>${esc(h.l)}</span></div>`).join("")}</div>` : ""}
+        ${(P.highlights || []).length ? `<div class="about-stats">${P.highlights.map((h, i) => { const inner = `<b>${esc(h.v)}</b><span>${esc(h.l)}</span>`; return h.href ? `<a href="${esc(h.href)}" target="_blank" rel="noopener">${inner}</a>` : h.project ? `<a href="#" data-hl="${i}">${inner}</a>` : `<div>${inner}</div>`; }).join("")}</div>` : ""}
         <h2>About</h2>${P.bio.map((p) => `<p>${esc(p)}</p>`).join("")}
         <h2>What I'm working on</h2><ul class="about-now">${(P.experience || []).filter((x) => /present/i.test(x.years)).map((x) => `<li><b>${esc(x.title)}</b>, ${x.org === "Yap-less" ? yap() : esc(x.org)} <span class="muted">(${esc(x.years)})</span></li>`).join("")}${P.education?.[0] ? `<li><b>${esc(P.education[0].degree)}</b>, ${esc(P.education[0].school)} <span class="muted">(${esc(P.education[0].years)})</span></li>` : ""}</ul>
         ${(P.focus || []).length ? `<h2>Where I'm focused</h2><div class="about-chips">${P.focus.map((f) => `<span>${esc(f)}</span>`).join("")}</div>` : ""}
-        <h2>Beyond the code</h2><p>${esc((P.achievements || []).filter((x) => /Delegate|Chess|Parliament/i.test(x)).slice(0, 2).join(" · "))}${(P.languages || []).length ? `<br><span class="muted">Languages: ${esc(P.languages.join(", "))}</span>` : ""}</p>
+        <h2>Beyond the code</h2><p>${esc((P.achievements || []).filter((x) => /Best Delegate|State Chess/i.test(x)).join(" · "))}${(P.languages || []).length ? `<br><span class="muted">Languages: ${esc(P.languages.join(", "))}</span>` : ""}</p>
         <p class="about-more">Skills, education, awards and certifications are in my ${appLink("resume", "Resume")}. Things I've built are in ${appLink("projects", "My Projects")}. Want to talk? ${appLink("contact", "Send me a message")}.</p>
       </div></div>`;
+    inner.querySelectorAll("[data-hl]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); const i = P.projects.findIndex((p) => p.name === P.highlights[+a.dataset.hl].project); if (i >= 0) openProject(i); }));
   }
 
   function renderProjects(body, ctx) {
@@ -1518,7 +1503,7 @@ Approximate round trip times in milli-seconds:
 
   function renderComputer(body) {
     const inner = chrome(body, { addr: "My Computer", addrIcon: "computer" });
-    const items = ["about", "resume", "projects", "contact", "ie", "cmd", "msn", "calendar", "games", "pictures", "wmp", "paint", "notepad", "stats", "board", "calc", "taskmgr", "control", "display", "recycle"];
+    const items = ["about", "resume", "projects", "contact", "ie", "cmd", "msn", "calendar", "games", "pictures", "wmp", "paint", "notepad", "board", "calc", "taskmgr", "control", "display", "recycle"];
     inner.innerHTML = `<div class="explorer">${taskPane([["System Tasks", `<span>Owner: <b>${esc(P.name)}</b><br>Host: ${esc(P.hostname)}</span>` + appLink("display", "Change wallpaper")], ["Other Places", appLink("about", "About Me") + appLink("projects", "My Projects")]])}
       <div class="ex-main"><div class="grid-items">${items.map((id) => `<div class="fitem" data-open="${id}">${I[APPS[id].icon]}<span>${esc(DESK_LABEL[id])}</span></div>`).join("")}</div></div></div>`;
   }
@@ -1732,34 +1717,6 @@ If this notice changes, I will update the date at the top.
 Questions or requests: use the Contact Me app.
 `)}</textarea>`;
     inner.style.overflow = "hidden";
-  }
-
-  // ---------------- Site statistics (own counters in Firestore) ----------------
-  const dayId = (d) => "d-" + d.toISOString().slice(0, 10); // UTC, so every visitor counts into the same day
-  function countVisit() {
-    // one view per browser session; a "visitor" is a browser we haven't seen before (overall / today)
-    if (store.get("xp-counted")) return; store.set("xp-counted", "1");
-    const today = dayId(new Date()), seen = store.lget("xp-seen"), seenDay = store.lget("xp-seen-day");
-    Cloud.count(["site", today], { site: !seen, [today]: seenDay !== today }).then(() => { store.lset("xp-seen", "1"); store.lset("xp-seen-day", today); }).catch(() => store.set("xp-counted", ""));
-  }
-  function renderStats(body, ctx) {
-    const inner = chrome(body, { addr: "Site Statistics", addrIcon: "stats" });
-    inner.innerHTML = `<div class="statwin"><div class="stat-cards"><div><b class="sv">…</b><span>Total page views</span></div><div><b class="su">…</b><span>Unique visitors</span></div><div><b class="tv">…</b><span>Views today</span></div><div><b class="tu">…</b><span>Visitors today</span></div></div>
-      <h4>Traffic, last 14 days (UTC)</h4><div class="stat-chart"></div><p class="muted stat-note">Counted on this site: one view per browser session, one visitor per new browser. Refreshes every 30 seconds.</p></div>`;
-    const $s = (q) => inner.querySelector(q), note = $s(".stat-note").textContent;
-    async function load() {
-      const days = Array.from({ length: 14 }, (_, i) => new Date(Date.now() - (13 - i) * 864e5));
-      try {
-        const st = await Cloud.stats(["site", ...days.map(dayId)]);
-        const n = (v) => (v || 0).toLocaleString();
-        $s(".stat-note").textContent = note;
-        $s(".sv").textContent = n(st.site?.views); $s(".su").textContent = n(st.site?.visitors);
-        const t = st[dayId(new Date())]; $s(".tv").textContent = n(t?.views); $s(".tu").textContent = n(t?.visitors);
-        const max = Math.max(1, ...days.map((d) => st[dayId(d)]?.views || 0));
-        $s(".stat-chart").innerHTML = days.map((d) => { const v = st[dayId(d)]?.views || 0, u = st[dayId(d)]?.visitors || 0; return `<div class="bar" title="${d.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" })}: ${v} views, ${u} visitors"><i style="height:${Math.round(v / max * 100)}%"></i><em style="height:${Math.round(u / max * 100)}%"></em><small>${d.getUTCDate()}</small></div>`; }).join("");
-      } catch { $s(".stat-note").textContent = "Statistics are unavailable right now (offline)."; }
-    }
-    load(); const t = setInterval(() => ctx.isVisible() && load(), 30000); ctx.onClose(() => clearInterval(t));
   }
 
   // ---------------- Message board (open: no sign-in, anyone can post to anyone) ----------------
@@ -2064,7 +2021,7 @@ Questions or requests: use the Contact Me app.
   const left = [["ie", "Microsoft Edge", "Browse the web"], ["contact", "Contact Me", "Send me a message"], null, ["about", "About Me"], ["resume", "Resume"], ["projects", "My Projects"], ["cmd", "Command Prompt"], ["msn", "MSN Messenger"], ["wmp", "Windows Media Player"], ["paint", "Paint"]];
   $("#smLeft").innerHTML = left.map((x) => x ? `<li data-open="${x[0]}" tabindex="0" role="menuitem">${I[APPS[x[0]].icon]}<span>${x[2] ? `<b>${x[1]}</b><small>${x[2]}</small>` : x[1]}</span></li>` : "<hr>").join("") + `<hr><li class="sm-all" id="smAll" tabindex="0" role="menuitem" aria-haspopup="true"><b>All Programs</b><i class="sm-go">▶</i></li>`;
   $("#smRight").innerHTML = [
-    `<li data-open="computer" tabindex="0" role="menuitem">${I.computer}<b>My Computer</b></li>`, `<li data-open="pictures" tabindex="0" role="menuitem">${I.pictures}My Pictures</li>`, `<li data-open="games" tabindex="0" role="menuitem">${I.games}Games</li>`, `<li data-open="calendar" tabindex="0" role="menuitem">${I.calendar}Calendar</li>`, `<li data-open="board" tabindex="0" role="menuitem">${I.board}Message Board</li>`, `<li data-open="stats" tabindex="0" role="menuitem">${I.stats}Site Statistics</li>`, "<hr>",
+    `<li data-open="computer" tabindex="0" role="menuitem">${I.computer}<b>My Computer</b></li>`, `<li data-open="pictures" tabindex="0" role="menuitem">${I.pictures}My Pictures</li>`, `<li data-open="games" tabindex="0" role="menuitem">${I.games}Games</li>`, `<li data-open="calendar" tabindex="0" role="menuitem">${I.calendar}Calendar</li>`, `<li data-open="board" tabindex="0" role="menuitem">${I.board}Message Board</li>`, "<hr>",
     `<li data-open="control" tabindex="0" role="menuitem">${I.control}Control Panel</li>`, `<li data-open="taskmgr" tabindex="0" role="menuitem">${I.taskmgr}Task Manager</li>`, `<li data-open="calc" tabindex="0" role="menuitem">${I.calc}Calculator</li>`, `<li data-open="notepad" tabindex="0" role="menuitem">${I.notepad}Notepad</li>`, "<hr>",
     `<li data-open="help" tabindex="0" role="menuitem">${I.help}Help and Support</li>`, `<li data-open="search" tabindex="0" role="menuitem">${I.search}Search</li>`, `<li data-open="run" tabindex="0" role="menuitem">${I.run}Run...</li>`,
   ].join("");
@@ -2496,7 +2453,6 @@ Questions or requests: use the Contact Me app.
 
   paintBell();
   renderBoard(boardEl);
-  countVisit();
   // Vercel Web Analytics (cookie-free): only load it when it's switched on for the project, so there's no 404
   if (/\.vercel\.app$/.test(location.hostname)) fetch("/_vercel/insights/script.js", { method: "HEAD" }).then((r) => { if (r.ok) { const sc = document.createElement("script"); sc.defer = true; sc.src = "/_vercel/insights/script.js"; document.head.appendChild(sc); } }).catch(() => {});
   (window.requestIdleCallback || ((f) => setTimeout(f, 3000)))(() => { if (!navigator.connection?.saveData) { const l = document.createElement("link"); l.rel = "prefetch"; l.href = "games.js?v=41"; document.head.appendChild(l); } });
