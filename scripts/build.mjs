@@ -11,7 +11,7 @@ const HOST = new URL(ORIGINAL).hostname;
 // this account's Vercel preview and project URLs all end in this
 const PREVIEW_SUFFIX = "-medhanshkhattar05-8450s-projects.vercel.app";
 const LOCAL = process.env.GUARD_LOCAL ? ["localhost", "127.0.0.1"] : [];
-const SCRIPTS = ["data.js", "sound.js", "app.js", "games.js", "extras.js", "rebuild.js", "rebuild-mk1.js"];
+const SCRIPTS = ["data.js", "icons.js", "sound.js", "app.js", "games.js", "extras.js", "rebuild.js", "rebuild-mk1.js"];
 const COPY = ["resume.pdf", "photo.jpg", "photo-full.jpg", "robots.txt"];
 const BANNER = "/*! Copyright (c) 2026 Medhansh Khattar. All rights reserved. Not licensed for copying, reuse or redistribution. */\n";
 
