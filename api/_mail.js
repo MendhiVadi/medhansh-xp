@@ -34,7 +34,8 @@ const KEY = "AIzaSyAHb5rOYR0knifNMFUfh6RQZpvj4kkJu5M"; // the Firebase web key i
 // A limit that survives restarts and spans instances: one counter per key and time window in Firestore, under a keyed
 // hash so no address is stored. If Firestore can't answer, the request goes ahead: the burst throttle above still applies.
 export const visitor = (req) => String(req.headers["x-forwarded-for"] || "?").split(",")[0].trim();
-export async function overLimit(key, max, windowMs) {
+// "strict" is for sends that cost someone else something (verification emails): when the counter can't be read, refuse.
+export async function overLimit(key, max, windowMs, strict = false) {
   const LIMITS = "https://firestore.googleapis.com/v1/projects/resume-41921/databases/(default)/documents/limits/";
   const bucket = Math.floor(Date.now() / windowMs);
   const id = createHmac("sha256", process.env.GMAIL_APP_PASSWORD || "xp-limits").update(`${key}|${bucket}`).digest("hex").slice(0, 40);
@@ -45,13 +46,13 @@ export async function overLimit(key, max, windowMs) {
     for (let i = 0; i < 2; i++) {
       const cur = await call();
       if (cur.status === 404) { if ((await save(1, (bucket + 1) * windowMs, "&currentDocument.exists=false")).ok) return false; continue; }
-      if (!cur.ok) return false;
+      if (!cur.ok) return strict;
       const j = await cur.json(), n = Number(j.fields.n.integerValue);
       if (n >= max) return true;
       if ((await save(n + 1, Number(j.fields.exp.integerValue), `&currentDocument.updateTime=${encodeURIComponent(j.updateTime)}`)).ok) return false;
     }
-  } catch {}
-  return false;
+  } catch { return strict; }
+  return strict;
 }
 
 // Firebase Auth (REST). The verification email is Firebase's sign-in link, sent from noreply@<project>.firebaseapp.com.

@@ -74,10 +74,10 @@ service cloud.firestore {
     }
 
     // Email verification hand-off: the page opened from the emailed link writes the visitor's Firebase ID token here under a
-    // random id only their open contact window knows; that window reads it once (get only, no listing, no edits or deletes).
+    // random id only their open contact window knows; that window reads it once and then deletes it (no listing, no edits).
     // The server re-checks the token with Firebase before anything is sent, so a forged record proves nothing.
     match /verify/{sid} {
-      allow get: if sid.matches('^[A-Za-z0-9_-]{32,64}$');
+      allow get, delete: if sid.matches('^[A-Za-z0-9_-]{32,64}$');
       allow create: if sid.matches('^[A-Za-z0-9_-]{32,64}$')
         && request.resource.data.keys().hasOnly(['email', 'idToken', 'exp'])
         && request.resource.data.keys().hasAll(['email', 'idToken', 'exp'])

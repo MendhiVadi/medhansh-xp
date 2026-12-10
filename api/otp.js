@@ -13,7 +13,7 @@ export default async function handler(req, res) {
   if (!/^[A-Za-z0-9_-]{32,64}$/.test(sid)) return send(res, 400, { error: "Something went wrong. Reload and try again." });
   const to = email.toLowerCase();
   if (throttled(req, "otp", 5, 15 * 60 * 1000) || limited("otp-to:" + to, 3, 15 * 60 * 1000)) return send(res, 429, { error: "Too many emails requested. Try again in a few minutes." });
-  if ((await overLimit("otp-to:" + to, 6, 3600000)) || (await overLimit("otp-ip:" + visitor(req), 15, 3600000))) return send(res, 429, { error: "Too many emails requested. Try again later." });
+  if ((await overLimit("otp-to:" + to, 6, 3600000, true)) || (await overLimit("otp-ip:" + visitor(req), 15, 3600000, true))) return send(res, 429, { error: "Too many emails requested. Try again later." });
   const origin = siteOrigin(req);
   try {
     await firebase("sendOobCode", { requestType: "EMAIL_SIGNIN", email, canHandleCodeInApp: true, continueUrl: `${origin}/verify.html?s=${sid}&e=${encodeURIComponent(email)}` }, origin);

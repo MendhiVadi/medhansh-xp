@@ -742,7 +742,7 @@
         const r = await fetch(`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/verify/${sid}?key=${FB.apiKey}`, { cache: "no-store" });
         if (r.ok) {
           const f = (await r.json()).fields || {};
-          if (f.idToken?.stringValue && String(f.email?.stringValue).toLowerCase() === waitingFor) { proof = { email: f.email.stringValue, idToken: f.idToken.stringValue }; err.textContent = ""; return setMode("verified"); }
+          if (f.idToken?.stringValue && String(f.email?.stringValue).toLowerCase() === waitingFor) { proof = { email: f.email.stringValue, idToken: f.idToken.stringValue }; err.textContent = ""; fetch(`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/verify/${sid}?key=${FB.apiKey}`, { method: "DELETE" }).catch(() => {}); return setMode("verified"); }
         }
       } catch {}
       if (Date.now() < pollUntil) pollTimer = setTimeout(poll, 3000);
@@ -1668,7 +1668,7 @@ Who handles your message
 
 - Google (Gmail) delivers your message to my inbox, where it is kept.
 
-- Google Firebase (Firestore) holds the anonymous attempt counters above, a short-lived verification record (your email address and a sign-in token that expires within an hour) that lets the Contact Me window know you clicked the link, and the shared items listed below.
+- Google Firebase (Firestore) holds the anonymous attempt counters above, a verification record (your email address and a sign-in token that expires within an hour) that lets the Contact Me window know you clicked the link, and the shared items listed below. The record is deleted as soon as the Contact Me window picks it up; if you never come back to that window it stays until I clear it, and you can ask me to remove it.
 
 - Vercel (vercel.com) hosts this site. Like any web host, it keeps short-lived server logs such as IP addresses and browser details.
 
@@ -1676,7 +1676,7 @@ These services may process data outside India, for example in the United States.
 
 How long I keep it
 ------------------
-Contact messages stay in my inbox only as long as I need them to reply, and I delete them sooner if you ask. Nothing from the Contact form is stored in the site's database.
+Contact messages stay in my inbox only as long as I need them to reply, and I delete them sooner if you ask. Apart from the verification record described above, nothing from the Contact form is stored in the site's database.
 
 What is shared with every visitor
 ---------------------------------
@@ -1684,7 +1684,6 @@ These parts of the desktop are public, so please don't put personal information 
 - Notepad and Calendar: anyone who visits can see and change them.
 - Message Board and My Pictures: posts and uploads are shown to everyone, with the name you give. Anyone can delete a shared picture.
 - Game leaderboards: your score and the name you give are saved and shown to everyone.
-
 
 What stays in your browser
 --------------------------

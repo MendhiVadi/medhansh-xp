@@ -47,6 +47,7 @@ ok("gmail transport still builds", !!nm.createTransport({ service: "gmail", auth
   ok("no address is stored in the counter id", ![...docs.keys()].some((k) => k.includes("t|")));
   globalThis.fetch = async () => { throw new Error("down"); };
   ok("overLimit lets requests through when Firestore is down", (await M.overLimit("t", 3, 3600000)) === false);
+  ok("strict overLimit refuses when Firestore is down", (await M.overLimit("t", 3, 3600000, true)) === true);
 }
 // proxy
 globalThis.fetch = realFetch;
