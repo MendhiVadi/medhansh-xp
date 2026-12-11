@@ -10,41 +10,41 @@ window.PROFILE = {
   subtitle: "Founder & CEO, Yap-less · CS @ VIT Bhopal",
   location: "Navi Mumbai, Maharashtra, India",
   hostname: "MK-PC",
-  tagline: "Computer science, machine learning and data analytics, with an out-of-the-box approach.",
-  summary: "Sophomore at VIT Bhopal with a focused interest in computer science, machine learning and data analytics. Proven out of the box thinker with a track record of applying unique perspectives to complex problems. Seeking to contribute research, programming assistance, and data analysis skills to a professional internship or collaborative project.",
+  tagline: "I build machine learning into software that people actually use.",
+  summary: "Computer science sophomore at VIT Bhopal focused on machine learning and data analytics. Founder of Yap-less, with production software in use at KC Degree College, Mumbai. Looking for internships and collaborative projects in research, software engineering and data analysis.",
   bio: [
-    "Hi! I'm Medhansh, a computer science sophomore at VIT Bhopal. I like taking machine learning and data analytics out of the notebook and into things people can actually use.",
-    "I founded Yap-less and build production software alongside my degree: a secure WhatsApp automation platform now running at KC Degree College, a self-driving agent in the CARLA simulator, real-time computer vision tools, and an unpublished research paper on CARLA.",
-    "I'm looking for research, programming and data analysis internships, and for people to build interesting things with."
+    "I'm Medhansh, a computer science sophomore at VIT Bhopal and the founder of Yap-less. I like taking machine learning out of the notebook and into software people actually use.",
+    "Alongside my degree I build production software: a secure WhatsApp automation platform used by KC Degree College, Mumbai, a self-driving agent in the CARLA simulator, and real-time computer vision tools. I have also written a research paper on autonomous driving in CARLA, which is not yet published.",
+    "I'm looking for internships in research, software engineering and data analysis, and for people to build interesting things with."
   ],
   // the four tiles at the top of About Me; each opens its href in a new tab, or its project in My Projects
   highlights: [
     { v: "B.Tech CS", l: "VIT Bhopal, 2025 - 2029", href: "https://www.linkedin.com/in/medhansh-khattar-635271366" },
     { v: "Yap-less", l: "Founder & CEO", href: "https://yaples.in" },
-    { v: "Research paper", l: "Autonomous driving in CARLA", href: "https://www.overleaf.com/project/6abdfffdb8bbda3baf847d10" },
-    { v: "QR samVITya", l: "samVITya '26, VIT Bhopal", href: "https://samvitya.ticketing-web.workers.dev/" }
+    { v: "Research paper", href: "https://www.overleaf.com/project/6abdfffdb8bbda3baf847d10" },
+    { v: "SamVitya'26 Ticketing System", href: "https://samvitya.ticketing-web.workers.dev/" }
   ],
   focus: ["Machine & deep learning", "Computer vision", "Autonomous driving agents", "Data analysis & visualization", "Secure full-stack apps"],
   education: [
     { school: "VIT Bhopal University", degree: "B.Tech, Computer Science", years: "Aug 2025 - Jul 2029", detail: "Expected CGPA: 8.5 - 9 · Bhopal, Madhya Pradesh",
-      points: ["Coursework: Coding logic and architecture; Machine learning & applicable mathematics; Data Science, Data Visualization and Agentic AI",
+      points: ["Coursework: programming logic and architecture; machine learning and applied mathematics; data science, data visualization and agentic AI",
                "Executive Member - VITB Model UN Club", "Executive Member - VITB Eureka Research Club"] },
     { school: "Apeejay School Nerul", degree: "PCM + Economics (CBSE)", years: "Apr 2022 - Jun 2025", detail: "Navi Mumbai, Maharashtra",
       points: ["Deputy Opposition Leader - Youth Parliament (2024)", "Debate Team (2024)"] }
   ],
   experience: [
     { title: "Founder & CEO", org: "Yap-less", location: "Navi Mumbai", years: "2026 - Present",
-      points: ["Founded Yap-less and lead product, engineering and strategy. "] },
+      points: ["Founded Yap-less and lead its product, engineering and strategy."] },
     { title: "Freelance Software Engineer", org: "Security'26 & Yap-less", location: "Churchgate, Mumbai", years: "Jun 2026 - Present",
       points: [
-        "Developed a secure WhatsApp automation system on the Meta WhatsApp Cloud API for personalized notifications, reminders and appointment updates.",
-        "Integrated web platform features including user authentication and role-based access control.",
-        "Integrated and connected across Vercel, Cloudflare, Firebase and the WhatsApp API.",
-        "Successfully deployed for commercial and educational use for KC Degree College, Mumbai and more local private institutes.",
-        "Leading the way for platform development into a subscription-based appointment-scheduling tool currently in use by local healthcare providers and upcoming businesses."
+        "Built a secure WhatsApp automation system on the Meta WhatsApp Cloud API that sends personalized notifications, reminders and appointment updates.",
+        "Added user authentication and role-based access control to the web platform.",
+        "Connected the services it runs on: Vercel, Cloudflare, Firebase and the WhatsApp API.",
+        "Deployed for commercial and educational use at KC Degree College, Mumbai, and other local private institutes.",
+        "Leading its development into a subscription-based appointment-scheduling tool, already in use by local healthcare providers and new businesses."
       ] },
-    { title: "Research Paper (not published)", org: "Independent research", location: "Vashi, Navi Mumbai", years: "Jul 2026 - Oct 2026",
-      points: ["Research on autonomous driving in the CARLA simulator."] }
+    { title: "Research Paper (unpublished)", org: "Independent research", location: "Vashi, Navi Mumbai", years: "Jul 2026 - Oct 2026",
+      points: ["Independent research on autonomous driving in the CARLA simulator."] }
   ],
   achievements: [
     "99.8 percentile (Rank under 600) - MH-CET state entrance examination (2025)",
@@ -59,7 +59,7 @@ window.PROFILE = {
     "VITyarthi: Fundamentals of AI-ML · Digital Literacy · Fundamentals of Python · Programming in Java (in progress)",
     "Coursera: Deep Learning Specialization - Andrew Ng (in progress) · Data Science Specialization - IBM (in progress)",
     "9 certifications in Quantitative Finance, Algorithmic Trading & Financial Markets",
-    "MIT OpenCourseWare & Stanford Online courses (in line with the college curriculum)"
+    "MIT OpenCourseWare & Stanford Online courses (alongside the college curriculum)"
   ],
   languages: ["Hindi (native)", "English (proficient)", "French (oral proficiency)"],
   skills: {

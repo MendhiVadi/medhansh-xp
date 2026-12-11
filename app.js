@@ -629,10 +629,10 @@
       <div class="ex-main doc">
         <div class="about-head">${avatar()}
           <div><h1>${esc(P.name)}</h1><div class="muted">${esc(P.role)}${P.subtitle ? " · " + esc(P.subtitle) : ""} · ${esc(P.location)}</div><p style="margin:6px 0 0">${esc(P.tagline)}</p></div></div>
-        ${(P.highlights || []).length ? `<div class="about-stats">${P.highlights.map((h, i) => { const inner = `<b>${esc(h.v)}</b><span>${esc(h.l)}</span>`; return h.href ? `<a href="${esc(h.href)}" target="_blank" rel="noopener">${inner}</a>` : h.project ? `<a href="#" data-hl="${i}">${inner}</a>` : `<div>${inner}</div>`; }).join("")}</div>` : ""}
+        ${(P.highlights || []).length ? `<div class="about-stats">${P.highlights.map((h, i) => { const inner = `<b>${esc(h.v)}</b>${h.l ? `<span>${esc(h.l)}</span>` : ""}`; return h.href ? `<a href="${esc(h.href)}" target="_blank" rel="noopener">${inner}</a>` : h.project ? `<a href="#" data-hl="${i}">${inner}</a>` : `<div>${inner}</div>`; }).join("")}</div>` : ""}
         <h2>About</h2>${P.bio.map((p) => `<p>${esc(p)}</p>`).join("")}
-        <h2>What I'm working on</h2><ul class="about-now">${(P.experience || []).filter((x) => /present/i.test(x.years)).map((x) => `<li><b>${esc(x.title)}</b>, ${x.org === "Yap-less" ? yap() : esc(x.org)} <span class="muted">(${esc(x.years)})</span></li>`).join("")}${P.education?.[0] ? `<li><b>${esc(P.education[0].degree)}</b>, ${esc(P.education[0].school)} <span class="muted">(${esc(P.education[0].years)})</span></li>` : ""}</ul>
-        ${(P.focus || []).length ? `<h2>Where I'm focused</h2><div class="about-chips">${P.focus.map((f) => `<span>${esc(f)}</span>`).join("")}</div>` : ""}
+        <h2>What I'm doing now</h2><ul class="about-now">${(P.experience || []).filter((x) => /present/i.test(x.years)).map((x) => `<li><b>${esc(x.title)}</b>, ${x.org === "Yap-less" ? yap() : esc(x.org)} <span class="muted">(${esc(x.years)})</span></li>`).join("")}${P.education?.[0] ? `<li><b>${esc(P.education[0].degree)}</b>, ${esc(P.education[0].school)} <span class="muted">(${esc(P.education[0].years)})</span></li>` : ""}</ul>
+        ${(P.focus || []).length ? `<h2>Focus areas</h2><div class="about-chips">${P.focus.map((f) => `<span>${esc(f)}</span>`).join("")}</div>` : ""}
         <h2>Beyond the code</h2><p>${esc((P.achievements || []).filter((x) => /Best Delegate|State Chess/i.test(x)).join(" · "))}${(P.languages || []).length ? `<br><span class="muted">Languages: ${esc(P.languages.join(", "))}</span>` : ""}</p>
         <p class="about-more">Skills, education, awards and certifications are in my ${appLink("resume", "Resume")}. Things I've built are in ${appLink("projects", "My Projects")}. Want to talk? ${appLink("contact", "Send me a message")}.</p>
       </div></div>`;
@@ -2456,7 +2456,14 @@ Questions or requests: use the Contact Me app.
   renderBoard(boardEl);
   // Vercel Web Analytics (cookie-free): only load it when it's switched on for the project, so there's no 404
   if (/\.vercel\.app$/.test(location.hostname)) fetch("/_vercel/insights/script.js", { method: "HEAD" }).then((r) => { if (r.ok) { const sc = document.createElement("script"); sc.defer = true; sc.src = "/_vercel/insights/script.js"; document.head.appendChild(sc); } }).catch(() => {});
-  (window.requestIdleCallback || ((f) => setTimeout(f, 3000)))(() => { if (!navigator.connection?.saveData) { const l = document.createElement("link"); l.rel = "prefetch"; l.href = "games.js?v=41"; document.head.appendChild(l); } });
+  // Warm the cache in the background so My Pictures and Resume open without a wait (skipped on data saver)
+  const warmed = [];
+  (window.requestIdleCallback || ((f) => setTimeout(f, 3000)))(() => {
+    if (navigator.connection?.saveData) return;
+    loadExtras().catch(() => {});
+    ["games.js?v=41", "resume.html?embed=1", "resume-view.js?v=1", links.resumePdf].filter(Boolean).forEach((href) => { const l = document.createElement("link"); l.rel = "prefetch"; l.href = href; document.head.appendChild(l); });
+    (sys.photos || []).forEach((p) => { const i = new Image(); i.decoding = "async"; i.src = p.src; warmed.push(i); });
+  });
   (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(() => Tasks.sync().then(() => { checkReminders(true); paintBell(); }));
   setInterval(() => !document.hidden && !wins.has("calendar") && Tasks.sync(), 60000);
   $("#tBell").addEventListener("click", (e) => { e.stopPropagation(); openApp("calendar"); });
