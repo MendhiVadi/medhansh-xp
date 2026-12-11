@@ -2459,9 +2459,11 @@ Questions or requests: use the Contact Me app.
   // Warm the cache in the background so My Pictures and Resume open without a wait (skipped on data saver)
   const warmed = [];
   (window.requestIdleCallback || ((f) => setTimeout(f, 3000)))(() => {
-    if (navigator.connection?.saveData) return;
+    const net = navigator.connection;
+    if (net?.saveData || /(^|-)2g$/.test(net?.effectiveType || "")) return;
     loadExtras().catch(() => {});
-    ["games.js?v=41", "resume.html?embed=1", "resume-view.js?v=1", links.resumePdf].filter(Boolean).forEach((href) => { const l = document.createElement("link"); l.rel = "prefetch"; l.href = href; document.head.appendChild(l); });
+    // fetch() instead of <link rel=prefetch>, which Safari ignores
+    ["games.js?v=41", "resume.html?embed=1", "resume-view.js?v=1", links.resumePdf].filter(Boolean).forEach((href) => fetch(href, { priority: "low" }).catch(() => {}));
     (sys.photos || []).forEach((p) => { const i = new Image(); i.decoding = "async"; i.src = p.src; warmed.push(i); });
   });
   (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(() => Tasks.sync().then(() => { checkReminders(true); paintBell(); }));

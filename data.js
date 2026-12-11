@@ -13,7 +13,7 @@ window.PROFILE = {
   tagline: "I build machine learning into software that people actually use.",
   summary: "Computer science sophomore at VIT Bhopal focused on machine learning and data analytics. Founder of Yap-less, with production software in use at KC Degree College, Mumbai. Looking for internships and collaborative projects in research, software engineering and data analysis.",
   bio: [
-    "I'm Medhansh, a computer science sophomore at VIT Bhopal and the founder of Yap-less. I like taking machine learning out of the notebook and into software people actually use.",
+    "I'm Medhansh, a computer science sophomore at VIT Bhopal. My work sits where machine learning, computer vision and data analysis meet real products.",
     "Alongside my degree I build production software: a secure WhatsApp automation platform used by KC Degree College, Mumbai, a self-driving agent in the CARLA simulator, and real-time computer vision tools. I have also written a research paper on autonomous driving in CARLA, which is not yet published.",
     "I'm looking for internships in research, software engineering and data analysis, and for people to build interesting things with."
   ],
@@ -63,7 +63,7 @@ window.PROFILE = {
   ],
   languages: ["Hindi (native)", "English (proficient)", "French (oral proficiency)"],
   skills: {
-    "Programming": ["Python", "TypeScript", "Java (learning)"],
+    "Programming": ["Python", "JavaScript", "TypeScript", "Java (learning)"],
     "AI / ML": ["Machine Learning", "Deep Learning", "Computer Vision (YOLO)", "FinBERT / NLP", "Imitation & Reinforcement Learning"],
     "Simulation": ["CARLA autonomous-driving simulator", "Orbital mechanics / N-body"],
     "Platforms": ["React", "Vite", "Firebase", "Vercel", "Cloudflare", "Meta WhatsApp Cloud API"],
@@ -72,7 +72,7 @@ window.PROFILE = {
   },
   projects: [
     { name: "Portfolio XP", year: "2026", stack: ["HTML", "CSS", "JavaScript", "Canvas", "Vercel"],
-      desc: "This site: a Windows XP desktop in the browser with draggable windows and icons, Paint, a Command Prompt, a calendar with reminders, and six games (Solitaire, Spider Solitaire, Minesweeper, Snake with 10 maze levels, Brick Breaker with 12 levels, Pinball with rank missions). No framework, no build step.",
+      desc: "This site: a Windows XP desktop in the browser with draggable windows and icons, Paint, a Command Prompt, a calendar with reminders, and six games (Solitaire, Spider Solitaire, Minesweeper, Snake with 10 maze levels, Brick Breaker with 12 levels, Pinball with rank missions). No framework.",
       github: "https://github.com/MendhiVadi/medhansh-xp", url: "https://medhansh-xp.vercel.app" },
     { name: "Medinator", year: "2026", stack: ["TypeScript", "React", "Vite", "Supabase", "Vercel"],
       desc: "Clinical reasoning practice for medical students (MBBS finals / NEET-PG): simulated patient cases scored against an information-gain benchmark, one-minute Rapid Fire diagnosis, exam-style MCQs, spaced-repetition flashcards and an Akinator-style Bayesian diagnosis game, with user and campus leaderboards.",
@@ -119,6 +119,6 @@ window.PROFILE = {
     twitter: "",                                           // optional: leave empty to hide
     yapless: "https://yaples.in",                                        // Yap-less site: shows "coming soon" until you add a URL
     website: "",                                           // optional: leave empty to hide
-    resumePdf: "resume.pdf"                                // exported from the Google Doc resume
+    resumePdf: "resume.pdf"                                // printed from resume.html, so regenerate it after editing this file
   }
 };
