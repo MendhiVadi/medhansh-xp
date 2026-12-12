@@ -167,7 +167,13 @@
   Object.assign(I, window.XPICONS || {}); // glossy Luna-style redraws from icons.js win over the flat fallbacks above
   // classic Windows XP icon pictures (icons-xp/) replace the drawn ones where there is a matching original
   const XPPNG = { computer: "my-computer", user: "user-accounts", folder: "folder-closed", project: "folder-closed", doc: "txt", privacy: "txt", resume: "wordpad", mail: "email", cmd: "command-prompt", mine: "minesweeper", msn: "msn-messenger", recycle: "recycle-bin-empty", notepad: "notepad", paint: "paint", help: "help-and-support", solitaire: "solitaire", games: "game-controller", display: "desktop", showdesk: "desktop", calc: "calculator", wmp: "windows-media-player-10", pictures: "my-pictures", taskmgr: "task-manager", control: "control-panel", search: "search", pinball: "pinball", spider: "spider-solitaire" };
-  for (const [k, f] of Object.entries(XPPNG)) I[k] = `<svg viewBox="0 0 32 32"><image href="icons-xp/${f}.png" width="32" height="32"/></svg>`;
+  // Two looks: "modern" keeps the drawn icons, "retro" swaps in the XP pictures. Every icon is tagged with its key so it can be redrawn in place.
+  const ICON_SETS = { modern: { ...I }, retro: { ...I } };
+  for (const [k, f] of Object.entries(XPPNG)) ICON_SETS.retro[k] = `<svg viewBox="0 0 32 32"><image href="icons-xp/${f}.png" width="32" height="32"/></svg>`;
+  function setIcons(look) { for (const [k, svg] of Object.entries(ICON_SETS[look])) I[k] = svg.replace("<svg ", `<svg data-ic="${k}" `); }
+  let look = "modern";
+  if (store.lget("xp-look") === "retro") look = "retro";
+  document.documentElement.dataset.look = look; setIcons(look);
 
   // ---------------- Apps ----------------
   const links = P.links;
@@ -232,7 +238,7 @@
   });
   let extrasReady;
   const loadExtras = () => extrasReady ||= new Promise((ok, fail) => {
-    const s = document.createElement("script"); s.src = "extras.js?v=42"; s.onload = ok; s.onerror = () => { extrasReady = null; fail(); };
+    const s = document.createElement("script"); s.src = "extras.js?v=43"; s.onload = ok; s.onerror = () => { extrasReady = null; fail(); };
     document.head.appendChild(s);
   });
   // Visual Rebuild (rebuild.js): a purely visual, full-screen rebuild of the site, fetched on first use.
@@ -628,13 +634,13 @@
       ])}
       <div class="ex-main doc">
         <div class="about-head">${avatar()}
-          <div><h1>${esc(P.name)}</h1><div class="muted">${esc(P.role)}${P.subtitle ? " · " + esc(P.subtitle) : ""} · ${esc(P.location)}</div><p style="margin:6px 0 0">${esc(P.tagline)}</p></div></div>
+          <div><h1>${esc(P.name)}</h1><div class="muted">${esc(P.role)} · ${esc(P.location)}</div><p style="margin:6px 0 0">${esc(P.tagline)}</p></div></div>
         ${(P.highlights || []).length ? `<div class="about-stats">${P.highlights.map((h, i) => { const inner = `<b>${esc(h.v)}</b>${h.l ? `<span>${esc(h.l)}</span>` : ""}`; return h.href ? `<a href="${esc(h.href)}" target="_blank" rel="noopener">${inner}</a>` : h.project ? `<a href="#" data-hl="${i}">${inner}</a>` : `<div>${inner}</div>`; }).join("")}</div>` : ""}
         <h2>About</h2>${P.bio.map((p) => `<p>${esc(p)}</p>`).join("")}
-        <h2>What I'm doing now</h2><ul class="about-now">${(P.experience || []).filter((x) => /present/i.test(x.years)).map((x) => `<li><b>${esc(x.title)}</b>, ${x.org === "Yap-less" ? yap() : esc(x.org)} <span class="muted">(${esc(x.years)})</span></li>`).join("")}${P.education?.[0] ? `<li><b>${esc(P.education[0].degree)}</b>, ${esc(P.education[0].school)} <span class="muted">(${esc(P.education[0].years)})</span></li>` : ""}</ul>
+        <h2>What I'm doing now</h2><ul class="about-now">${(P.experience || []).filter((x) => /present/i.test(x.years)).map((x) => `<li><b>${esc(x.title)}</b>, ${x.org === "Yap-less" ? yap() : esc(x.org)} <span class="muted">(${esc(x.years)})</span></li>`).join("")}</ul>
         ${(P.focus || []).length ? `<h2>Focus areas</h2><div class="about-chips">${P.focus.map((f) => `<span>${esc(f)}</span>`).join("")}</div>` : ""}
         <h2>Beyond the code</h2><p>${esc((P.achievements || []).filter((x) => /Best Delegate|State Chess/i.test(x)).join(" · "))}${(P.languages || []).length ? `<br><span class="muted">Languages: ${esc(P.languages.join(", "))}</span>` : ""}</p>
-        <p class="about-more">Skills, education, awards and certifications are in my ${appLink("resume", "Resume")}. Things I've built are in ${appLink("projects", "My Projects")}. Want to talk? ${appLink("contact", "Send me a message")}.</p>
+        <p class="about-more">Skills, education, awards and certifications are in my ${appLink("resume", "Resume")}. Things I've built are in ${appLink("projects", "My Projects")}.</p>
       </div></div>`;
     inner.querySelectorAll("[data-hl]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); const i = P.projects.findIndex((p) => p.name === P.highlights[+a.dataset.hl].project); if (i >= 0) openProject(i); }));
   }
@@ -703,11 +709,11 @@
     inner.innerHTML = `<form class="form contact" novalidate>
       <div class="cstep"><b>1</b> Your details <span>›</span> <b>2</b> Verify email <span>›</span> <b>3</b> Sent</div>
       <label><span>To:</span><input value="${esc(P.name)}" readonly tabindex="-1"></label>
-      <label><span>Name:</span><input name="name" maxlength="80" autocomplete="name" placeholder="your name"></label>
+      <label><span>Name:</span><input name="name" maxlength="80" autocomplete="name" placeholder="Your name"></label>
       <label><span>Email:</span><input name="email" type="email" maxlength="120" autocomplete="email" placeholder="you@example.com (we'll send a link)"></label>
-      <label><span>Subject:</span><input name="subject" maxlength="140" placeholder="what's this about?"></label>
+      <label><span>Subject:</span><input name="subject" maxlength="140" placeholder="What's this about?"></label>
       <input name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <textarea name="message" maxlength="4000" placeholder="Write your message..."></textarea>
+      <textarea name="message" maxlength="4000" placeholder="Write your message…"></textarea>
       <div class="ccode hidden"><span class="cinfo"></span><button type="button" class="xpbtn cresend">Resend link</button></div>
       <div class="cerr" role="alert"></div>
       <div class="cfoot"><span class="muted cnote"></span><button class="xpbtn csend" type="submit">Verify email</button></div></form>`;
@@ -946,7 +952,7 @@
   SKILLS      - Displays technical skills
   PROJECTS    - Lists showcase projects
   RESUME      - Opens the resume
-  CONTACT     - Lists contact email and profiles
+  CONTACT     - Lists contact profiles
   WHOAMI      - Displays current user
   DATE / TIME - Displays current date and time
   DIR / LS    - Lists files in current folder
@@ -954,7 +960,7 @@
   CALC [expr] - Evaluates maths (e.g. calc 24*7)
   PING [host] - Measures real round-trip time to a website (e.g. ping github.com)
   ECHO [text] - Prints text
-  COLOR [code]- 0a=green 0b=cyan 0c=red 0e=yellow 0f=white 07=default
+  COLOR [code] - 0a=green 0b=cyan 0c=red 0e=yellow 0f=white 07=default
   GAMES       - Lists the games you can play
   START [app] - Launches an app: ${Object.keys(APPS).filter((k) => k !== "recycle").join(", ")}
   MATRIX      - Digital rain
@@ -1049,7 +1055,7 @@ Approximate round trip times in milli-seconds:
     say(first, `Hey there :-) Welcome to my XP portfolio! Ask me about my skills, projects, education or how to reach me. Or click Nudge!`);
     const reply = (q) => {
       q = q.toLowerCase();
-      if (/yap.?less|founder|ceo|company|startup/.test(q)) return links.yapless ? `I'm the Founder & CEO of Yap-less. Check it out: ${links.yapless} (Y)` : `I'm the Founder & CEO of Yap-less. The website is coming soon (Y)`;
+      if (/yap.?less|founder|ceo|company|startup/.test(q)) return links.yapless ? `I'm the Founder & CEO of Yap-less. Check it out: ${links.yapless} (Y)` : `I'm the Founder & CEO of Yap-less. The website is coming soon. (Y)`;
       if (/speak|hindi|french|english|spoken|languages you/.test(q)) return P.languages?.length ? "I speak " + P.languages.join(", ") + "." : "Mostly English!";
       if (/award|honou?r|achiev|rank|chess|percentile/.test(q)) return P.achievements?.length ? "Highlights: " + P.achievements.slice(0, 3).join("; ") + "." : "Coming soon!";
       if (/certif|course/.test(q)) return P.certifications?.length ? P.certifications.join("; ") + "." : "Coming soon!";
@@ -1058,7 +1064,7 @@ Approximate round trip times in milli-seconds:
       if (/project|built|work on|portfolio/.test(q)) return "Some things I've built: " + P.projects.map((p) => p.name).join(", ") + ". Open 'My Projects' on the desktop for details!";
       if (/educat|study|college|university|degree/.test(q)) return P.education?.[0] ? P.education[0].degree + " at " + P.education[0].school + " (" + P.education[0].years + ")." : "Education details are coming soon.";
       if (/experience|intern|job/.test(q)) return P.experience?.length ? P.experience.map((x) => `${x.title} @ ${x.org}`).join("; ") + "." : "Experience details are coming soon.";
-      if (/contact|email|reach|hire|mail/.test(q)) return "Use the Contact Me app. I'm open to new opportunities (Y)";
+      if (/contact|email|reach|hire|mail/.test(q)) return "Use the Contact Me app. I'm open to new opportunities. (Y)";
       if (/resume|cv/.test(q)) { openApp("resume"); return "Opening my resume for you!"; }
       if (/\b(hi|hello|hey|yo)\b/.test(q)) return "Hello! :-D What would you like to know?";
       return "Good question! Try asking about my skills, projects, Yap-less, education, awards or how to contact me.";
@@ -1110,7 +1116,7 @@ Approximate round trip times in milli-seconds:
     const paintLevelButtons = () => { body.querySelector(".mine-levels").innerHTML = Object.keys(LEVELS).map((l) => `<button data-l="${l}" role="radio">${l}</button>`).join("") + `<span class="mine-best"></span>`; bestEl = body.querySelector(".mine-best"); paintLevel(); };
     // a Custom record only counts for that exact board size
     const bestKey = (l = level) => (l === "Custom" ? "Custom " + LEVELS.Custom.join("x") : l);
-    function showBest() { msgBox("Fastest Mine Sweepers", Object.keys(LEVELS).map((l) => `<b>${l === "Custom" ? bestKey(l) : l}:</b> ${best[bestKey(l)] != null ? best[bestKey(l)] + " seconds" : "—"}`).join("<br>"), "🏆"); }
+    function showBest() { msgBox("Minesweeper Best Times", Object.keys(LEVELS).map((l) => `<b>${l === "Custom" ? bestKey(l) : l}:</b> ${best[bestKey(l)] != null ? best[bestKey(l)] + " seconds" : "—"}`).join("<br>"), "🏆"); }
     const paintLevel = () => {
       body.querySelectorAll("[data-l]").forEach((b) => { const on = b.dataset.l === level; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); });
       bestEl.textContent = best[bestKey()] != null ? `Best: ${best[bestKey()]}s` : "";
@@ -1500,8 +1506,8 @@ Approximate round trip times in milli-seconds:
     inner.querySelector(".restore")?.addEventListener("click", () => [...trash].forEach((id) => addToDesktop(id)));
   }
   function emptyBin() {
-    if (trash.length) { gone = [...new Set([...gone, ...trash])]; extra = extra.filter((id) => !trash.includes(id)); trash = []; saveDesk(); buildIcons(); refreshRecycle(); msgBox("Recycle Bin", "Deleted shortcuts are gone (drag any app back from My Computer, or use Reset Desktop).<br>The joke files stay — they're part of my character development.", "🗑️"); }
-    else msgBox("Recycle Bin", "Nice try. These files are part of my character development.", "⚠️");
+    if (trash.length) { trash.filter(isFolder).forEach((fid) => { delete folders[fid]; delete APPS[fid]; delete DESK_LABEL[fid]; }); saveFolders(); gone = [...new Set([...gone, ...trash])]; extra = extra.filter((id) => !trash.includes(id)); trash = []; saveDesk(); buildIcons(); refreshRecycle(); msgBox("Recycle Bin", "Deleted shortcuts are gone (drag any app back from My Computer, or use Reset Desktop).<br>The sample files stay.", "🗑️"); }
+    else msgBox("Recycle Bin", "These are sample files, so there's nothing to empty.", "⚠️");
   }
 
   function renderComputer(body) {
@@ -1571,7 +1577,7 @@ Approximate round trip times in milli-seconds:
   // ---------------- Control Panel, Run, Search, Help, Privacy ----------------
   function renderControl(body) {
     const inner = chrome(body, { addr: "Control Panel", addrIcon: "control" });
-    const items = [["display", "Appearance and Themes", "Wallpaper, screen saver"], ["sounds", "Sounds and Audio Devices", "Startup sounds, volume"], ["datetime", "Date and Time", "Calendar and reminders"], ["network", "Network Connections", "Your real connection"], ["taskmgr", "Performance and Maintenance", "Task Manager"], ["user", "User Accounts", "About the owner"], ["reset", "Reset Desktop", "Back to normal"], ["privacy", "Privacy and Terms", "How data is used"]];
+    const items = [["display", "Appearance and Themes", "Wallpaper, screen saver"], ["sounds", "Sounds and Audio Devices", "Startup sounds, volume"], ["datetime", "Date and Time", "Calendar and reminders"], ["network", "Network Connections", "Your current connection"], ["taskmgr", "Performance and Maintenance", "Task Manager"], ["user", "User Accounts", "About the owner"], ["reset", "Reset Desktop", "Back to normal"], ["privacy", "Privacy and Terms", "How data is used"]];
     inner.innerHTML = `<div class="explorer">${taskPane([["See Also", appLink("help", "Help and Support") + appLink("run", "Run...")]])}
       <div class="ex-main"><h3 class="cp-h">Pick a category</h3><div class="cp-grid">${items.map(([k, t, d]) => `<button class="cp-item" data-k="${k}">${I[{ sounds: "wmp", datetime: "calendar", network: "ie", user: "user" }[k] || APPS[k]?.icon || "control"]}<span><b>${t}</b><small>${d}</small></span></button>`).join("")}</div></div></div>`;
     inner.querySelector(".cp-grid").addEventListener("click", (e) => {
@@ -1656,7 +1662,7 @@ The short version
 -----------------
 This site sets no cookies and has no ads or tracking. If Vercel Web Analytics is switched on for this site, it counts visits without cookies and without identifying you. Websites shown inside the Microsoft Edge window may set their own cookies under their own policies.
 
-What the Contact form collects
+What the Contact Me window collects
 ------------------------------
 When you send a message, I receive your name, your email address, the subject and the message itself.
 
@@ -1701,7 +1707,7 @@ Other sites the desktop loads
 
 Your rights
 -----------
-You can ask me to show you, correct or delete what I hold about you, or to stop using it. Just email me and I'll answer within 30 days. Depending on where you live, laws such as India's Digital Personal Data Protection Act 2023 or the EU GDPR give you these rights, and you can also complain to your local data protection authority.
+You can ask me to show you, correct or delete what I hold about you, or to stop using it. Send a message with the Contact Me app and I'll answer within 30 days. Depending on where you live, laws such as India's Digital Personal Data Protection Act 2023 or the EU GDPR give you these rights, and you can also complain to your local data protection authority.
 
 Children
 --------
@@ -1807,18 +1813,97 @@ Questions or requests: use the Contact Me app.
   // The desktop holds the default icons plus any shortcuts dragged out of folders; icons dropped on the Recycle Bin move there.
   const iconsEl = $("#icons");
   // the message board lives on the right side of the desktop; on narrow screens it's a desktop icon instead
-  const boardEl = document.createElement("aside"); boardEl.className = "board-dock"; boardEl.setAttribute("aria-label", "Message board");
-  const boardTab = document.createElement("button"); boardTab.className = "board-tab hidden"; boardTab.innerHTML = `${I.board}<span>Messages</span>`; boardTab.title = "Show the message board";
+  const boardEl = document.createElement("aside"); boardEl.className = "board-dock"; boardEl.setAttribute("aria-label", "Message Board");
+  const boardTab = document.createElement("button"); boardTab.className = "board-tab hidden"; boardTab.innerHTML = `${I.board}<span>Message Board</span>`; boardTab.title = "Show the message board";
   $("#desktop").insertBefore(boardEl, $("#windows")); $("#desktop").appendChild(boardTab);
+  // Retro / Modern switch, top right of the desktop (windows cover it, like the rest of the desktop)
+  const lookEl = document.createElement("div"); lookEl.className = "look-switch"; lookEl.setAttribute("role", "group"); lookEl.setAttribute("aria-label", "Icon and wallpaper style");
+  lookEl.innerHTML = `<button type="button" data-look="retro">Retro</button><button type="button" data-look="modern">Modern</button>`;
+  $("#desktop").insertBefore(lookEl, $("#windows"));
+  const paintLook = () => lookEl.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.look === look)));
+  lookEl.addEventListener("click", (e) => {
+    const next = e.target.closest("[data-look]")?.dataset.look; if (!next || next === look) return;
+    look = next; store.lset("xp-look", look); document.documentElement.dataset.look = look; setIcons(look);
+    document.querySelectorAll("svg[data-ic]").forEach((s) => { if (I[s.dataset.ic]) s.outerHTML = I[s.dataset.ic]; });
+    paintLook();
+  });
+  paintLook();
   if (store.lget("xp-board-hidden") === "1") { boardEl.classList.add("hidden"); boardTab.classList.remove("hidden"); }
   boardTab.onclick = () => { boardEl.classList.remove("hidden"); boardTab.classList.add("hidden"); store.lset("xp-board-hidden", "0"); layoutIcons(false); };
+  // ---------------- User folders ----------------
+  // Drop a desktop icon on another icon to make a folder holding both, or on a folder to add to it.
+  // folders = { fld…: { name, items: [app ids] } }; members are hidden from the desktop while they sit inside.
+  let folders = {};
+  try { folders = JSON.parse(store.lget("xp-folders") || "{}") || {}; } catch {}
+  const isFolder = (id) => Object.hasOwn(folders, id);
+  const saveFolders = () => store.lset("xp-folders", JSON.stringify(folders));
+  const folderOf = (id) => Object.keys(folders).find((f) => folders[f].items.includes(id));
+  function registerFolder(fid) {
+    const f = folders[fid]; if (!f) return;
+    f.items = (f.items || []).filter((id) => APPS[id] && !String(id).startsWith("fld"));
+    APPS[fid] = { title: f.name, icon: "folder", w: 560, h: 380, render: (b, c) => renderUserFolder(b, c, fid) };
+    DESK_LABEL[fid] = f.name;
+  }
+  Object.keys(folders).forEach(registerFolder);
+  function renderUserFolder(body, ctx, fid) {
+    const f = folders[fid]; if (!f) return;
+    const inner = chrome(body, { addr: `C:\\Desktop\\${f.name}`, addrIcon: "folder", menus: [
+      { label: "File", items: [{ label: "Rename", act: () => renameFolder(fid) }, { label: "Close", act: () => close(fid) }] },
+      { label: "Help", items: [{ label: "About folders", act: () => msgBox("Folders", "Drop one desktop icon on another to make a folder. Drop icons on a folder to add them, or drag them out onto the desktop to remove them.") }] },
+    ] });
+    inner.innerHTML = `<div class="explorer">${taskPane([["Folder Tasks", `<button class="link rn">${I.notepad}Rename this folder</button>`], ["Details", `<span>${f.items.length} object${f.items.length === 1 ? "" : "s"}<br>Drag an item onto the desktop to take it out of the folder.</span>`]])}
+      <div class="ex-main"><div class="grid-items">${f.items.map((id) => `<div class="fitem" data-open="${id}">${I[APPS[id].icon]}<span>${esc(DESK_LABEL[id] || APPS[id].title)}</span></div>`).join("") || `<p class="muted">This folder is empty. Drop desktop icons on it to add them.</p>`}</div></div></div>`;
+    inner.querySelector(".rn").onclick = () => renameFolder(fid);
+  }
+  function refreshFolders() {
+    Object.keys(folders).forEach((fid) => {
+      const w = wins.get(fid); if (!w) return;
+      w.cleanups.forEach((fn) => fn()); w.cleanups = [];
+      renderUserFolder(w.el.querySelector(".wbody"), { el: w.el, key: fid }, fid); applyOrder(w.el, fid); focusableItems(w.el);
+    });
+  }
+  function takeOut(ids) { // out of whatever folder holds them
+    let hit = false;
+    ids.forEach((id) => { const f = folderOf(id); if (f) { folders[f].items = folders[f].items.filter((x) => x !== id); hit = true; } });
+    if (hit) saveFolders();
+  }
+  function addToFolder(fid, ids) {
+    ids = ids.filter((id) => APPS[id] && !FIXED.includes(id) && !isFolder(id) && id !== fid); if (!ids.length || !folders[fid]) return;
+    takeOut(ids); trash = trash.filter((t) => !ids.includes(t)); ids.forEach((id) => { delete iconPos[id]; if (!folders[fid].items.includes(id)) folders[fid].items.push(id); });
+    saveFolders(); saveDesk(); store.lset("xp-icons", JSON.stringify(iconPos)); XPS.play("restore"); buildIcons(); refreshFolders(); refreshRecycle();
+  }
+  function createFolder(ids, at, name = "New Folder") {
+    const fid = "fld" + Date.now().toString(36) + Math.floor(Math.random() * 1e3).toString(36);
+    folders[fid] = { name, items: [] }; registerFolder(fid);
+    if (!extra.includes(fid)) extra.push(fid);
+    if (at) iconPos[fid] = { c: at.c, r: at.r };
+    saveDesk(); addToFolder(fid, ids); if (!ids.length) { saveFolders(); store.lset("xp-icons", JSON.stringify(iconPos)); buildIcons(); }
+    return fid;
+  }
+  function renameFolder(fid) {
+    const f = folders[fid]; if (!f) return;
+    openApp(null, { key: "ask-rename-" + fid, app: { title: "Rename", icon: "folder", w: 360, h: 170, render: (b, c) => {
+      b.innerHTML = `<div class="msgbox"><div><b>Folder name</b><br><input class="rn-in" maxlength="40" spellcheck="false" style="width:100%;margin-top:6px"></div></div><div class="msgbox-actions"><button class="xpbtn yes">OK</button><button class="xpbtn no">Cancel</button></div>`;
+      const inp = b.querySelector(".rn-in"); inp.value = f.name;
+      const ok = () => {
+        const n = inp.value.replace(/[\\/:*?"<>|]/g, "").trim().slice(0, 40); c.close(); if (!n) return;
+        f.name = n; APPS[fid].title = n; DESK_LABEL[fid] = n; saveFolders();
+        const w = wins.get(fid); if (w) { w.el.querySelector(".ttl").textContent = n; w.task.querySelector("span").textContent = n; }
+        buildIcons(); refreshFolders();
+      };
+      b.querySelector(".yes").onclick = ok; b.querySelector(".no").onclick = c.close;
+      inp.addEventListener("keydown", (e) => { if (e.key === "Enter") ok(); if (e.key === "Escape") c.close(); });
+      setTimeout(() => { inp.focus(); inp.select(); }, 0);
+    } } });
+  }
+
   const FIXED = ["computer", "recycle", "reset"];
   const readList = (k) => { try { return JSON.parse(store.lget(k) || "[]").filter((id) => APPS[id]); } catch { return []; } };
   let trash = readList("xp-trash"), extra = readList("xp-desk-extra"), gone = readList("xp-gone");
   let ICONS = [], iconEls = [];
   const CELL_W = 75, CELL_H = 75, PAD = 6; // the real XP icon grid is 75x75
   function buildIcons() {
-    ICONS = [...new Set(["computer", ...DESKTOP, ...extra])].filter((id) => !trash.includes(id) && !gone.includes(id));
+    ICONS = [...new Set(["computer", ...DESKTOP, ...extra])].filter((id) => !trash.includes(id) && !gone.includes(id) && APPS[id] && !folderOf(id));
     iconsEl.innerHTML = ICONS.map((id) => `<div class="dicon" tabindex="0" data-id="${id}" role="button" aria-label="${esc(DESK_LABEL[id] || APPS[id].title)}">${I[APPS[id].icon]}<span>${esc(DESK_LABEL[id] || APPS[id].title)}</span></div>`).join("");
     iconEls = [...iconsEl.children];
     layoutIcons(false);
@@ -1826,17 +1911,18 @@ Questions or requests: use the Contact Me app.
   const saveDesk = () => { store.lset("xp-trash", JSON.stringify(trash)); store.lset("xp-desk-extra", JSON.stringify(extra)); store.lset("xp-gone", JSON.stringify(gone)); };
   function addToDesktop(id, x, y) {
     if (!APPS[id]) return;
-    trash = trash.filter((t) => t !== id); gone = gone.filter((t) => t !== id);
+    trash = trash.filter((t) => t !== id); gone = gone.filter((t) => t !== id); takeOut([id]);
     if (!DESKTOP.includes(id) && id !== "computer" && !extra.includes(id)) extra.push(id);
     if (x != null) iconPos[id] = { c: Math.max(0, Math.min(cols() - 1, Math.round((x - PAD - 40) / CELL_W))), r: Math.max(0, Math.min(rows() - 1, Math.round((y - PAD - 40) / CELL_H))) };
     Object.keys(iconPos).forEach((k) => k !== id && iconPos[k].c === iconPos[id]?.c && iconPos[k].r === iconPos[id]?.r && delete iconPos[k]);
-    saveDesk(); store.lset("xp-icons", JSON.stringify(iconPos)); buildIcons(); refreshRecycle();
+    saveDesk(); store.lset("xp-icons", JSON.stringify(iconPos)); buildIcons(); refreshRecycle(); refreshFolders();
   }
   function moveToTrash(ids) {
     ids = ids.filter((id) => !FIXED.includes(id));
     if (!ids.length) return;
-    trash = [...new Set([...trash, ...ids])]; ids.forEach((id) => delete iconPos[id]); XPS.play("recycle");
-    saveDesk(); store.lset("xp-icons", JSON.stringify(iconPos)); buildIcons(); refreshRecycle();
+    takeOut(ids); trash = [...new Set([...trash, ...ids])]; ids.forEach((id) => delete iconPos[id]); XPS.play("recycle");
+    ids.forEach((id) => { if (isFolder(id)) wins.has(id) && close(id); });
+    saveDesk(); store.lset("xp-icons", JSON.stringify(iconPos)); buildIcons(); refreshRecycle(); refreshFolders();
   }
   let iconPos = {};
   try { iconPos = JSON.parse(store.lget("xp-icons") || "{}"); } catch {}
@@ -1850,7 +1936,7 @@ Questions or requests: use the Contact Me app.
       // phone home screen: fixed 4-column grid in a simple order, nothing saved
       const C = 4, cw = Math.floor((innerWidth - 12) / C);
       iconsEl.classList.add("phone");
-      iconEls.forEach((el, i) => { el.style.width = cw + "px"; el.style.transform = `translate(${6 + (i % C) * cw}px,${8 + ((i / C) | 0) * 100}px)`; });
+      iconEls.forEach((el, i) => { el.style.width = cw + "px"; el.style.transform = `translate(${6 + (i % C) * cw}px,${40 + ((i / C) | 0) * 100}px)`; });
       iconsEl.style.setProperty("--rows", Math.ceil(iconEls.length / C));
       return;
     }
@@ -1882,7 +1968,8 @@ Questions or requests: use the Contact Me app.
   }
   function resetDesktop() {
     [...wins.keys()].forEach(close);
-    try { Object.keys(localStorage).filter((k) => /^xp-(icons|trash|desk-extra|gone|order-|wall)/.test(k)).forEach((k) => localStorage.removeItem(k)); } catch {}
+    try { Object.keys(localStorage).filter((k) => /^xp-(icons|trash|desk-extra|gone|order-|wall|folders)/.test(k)).forEach((k) => localStorage.removeItem(k)); } catch {}
+    Object.keys(folders).forEach((fid) => { delete APPS[fid]; delete DESK_LABEL[fid]; }); folders = {};
     trash = []; extra = []; gone = []; iconPos = {}; setWall("bliss");
     buildIcons(); layoutIcons(true);
   }
@@ -1901,12 +1988,15 @@ Questions or requests: use the Contact Me app.
     if (!d.classList.contains("sel")) selectIcons([d]);
     const group = iconEls.filter((x) => x.classList.contains("sel"));
     const sx = e.clientX, sy = e.clientY; let moved = false, raf = 0, dx = 0, dy = 0, hover = null;
+    const mergeable = group.map((x) => x.dataset.id).filter((id) => !FIXED.includes(id) && !isFolder(id));
     d.setPointerCapture(e.pointerId);
     const move = (ev) => {
       dx = ev.clientX - sx; dy = ev.clientY - sy;
       if (!moved && Math.hypot(dx, dy) < 5) return;
       if (!moved) { moved = true; group.forEach((x) => x.classList.add("dragging")); }
-      const t = dropTarget(ev.clientX, ev.clientY, group)?.closest('.dicon[data-id="recycle"]');
+      const under = dropTarget(ev.clientX, ev.clientY, group)?.closest(".dicon");
+      // the Recycle Bin deletes; any other plain icon or folder takes the dragged icons in (folders can't nest)
+      const t = under && (under.dataset.id === "recycle" || (mergeable.length && !FIXED.includes(under.dataset.id) && !group.includes(under))) ? under : null;
       if (t !== hover) { hover?.classList.remove("drop-over"); hover = t; hover?.classList.add("drop-over"); }
       raf ||= requestAnimationFrame(() => { raf = 0; group.forEach((x) => { const p = iconPos[x.dataset.id]; x.style.transform = `translate(${PAD + p.c * CELL_W + dx}px,${PAD + p.r * CELL_H + dy}px)`; }); });
     };
@@ -1915,7 +2005,13 @@ Questions or requests: use the Contact Me app.
       cancelAnimationFrame(raf); hover?.classList.remove("drop-over");
       if (!moved) { if (coarse) openApp(d.dataset.id); else selectIcons([d]); return; }
       group.forEach((x) => x.classList.remove("dragging"));
-      if (hover) { moveToTrash(group.map((x) => x.dataset.id)); return layoutIcons(false); }
+      if (hover) {
+        const tid = hover.dataset.id;
+        if (tid === "recycle") moveToTrash(group.map((x) => x.dataset.id));
+        else if (isFolder(tid)) addToFolder(tid, mergeable);
+        else { const p = iconPos[tid]; createFolder([tid, ...mergeable], p && { c: p.c, r: p.r }); }
+        return layoutIcons(false);
+      }
       const R = rows(), C = cols(), dc = Math.round(dx / CELL_W), dr = Math.round(dy / CELL_H);
       const others = new Set(ICONS.filter((id) => !group.some((x) => x.dataset.id === id)).map((id) => cellKey(iconPos[id].c, iconPos[id].r)));
       group.forEach((x) => {
@@ -1940,6 +2036,7 @@ Questions or requests: use the Contact Me app.
   iconsEl.addEventListener("keydown", (e) => {
     const d = e.target.closest(".dicon"); if (!d) return;
     if (e.key === "Enter") openApp(d.dataset.id);
+    if (e.key === "F2" && isFolder(d.dataset.id)) { e.preventDefault(); renameFolder(d.dataset.id); }
     if (e.key === "Delete") { const sel = iconEls.filter((x) => x.classList.contains("sel")); moveToTrash((sel.length ? sel : [d]).map((x) => x.dataset.id)); }
     if (e.key.startsWith("Arrow")) { e.preventDefault(); const i = iconEls.indexOf(d) + (e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : -1); const n = iconEls[(i + iconEls.length) % iconEls.length]; selectIcons([n]); n.focus(); }
   });
@@ -1974,9 +2071,11 @@ Questions or requests: use the Contact Me app.
         const r = over.getBoundingClientRect();
         grid.insertBefore(it, ev.clientX > r.left + r.width / 2 ? over.nextSibling : over);
       }
-      const bin = under?.closest('.dicon[data-id="recycle"]');
+      const dic = under?.closest(".dicon");
+      const bin = dic?.dataset.id === "recycle" ? dic : null;
+      const fold = dic && isFolder(dic.dataset.id) && dic.dataset.id !== key && it.dataset.open && !FIXED.includes(it.dataset.open) && !isFolder(it.dataset.open) ? dic : null;
       const desk = it.dataset.open && !under?.closest(".win, .taskbar") ? desktopEl : null;
-      const tgt = bin || desk;
+      const tgt = bin || fold || (dic ? null : desk);
       if (tgt !== hover) { hover?.classList.remove("drop-over"); hover = tgt; hover?.classList.add("drop-over"); }
     };
     const up = (ev) => {
@@ -1984,7 +2083,7 @@ Questions or requests: use the Contact Me app.
       if (!ghost) return;
       ghost.remove(); it.classList.remove("drag-src"); hover?.classList.remove("drop-over");
       const id = it.dataset.open;
-      if (hover?.classList.contains("dicon") && id) moveToTrash([id]);
+      if (hover?.classList.contains("dicon") && id) { if (hover.dataset.id === "recycle") moveToTrash([id]); else addToFolder(hover.dataset.id, [id]); }
       else if (hover === desktopEl && id && APPS[id]) addToDesktop(id, ev.clientX, ev.clientY);
       if (key) store.lset("xp-order-" + key, JSON.stringify([...grid.children].map(itemId)));
       lastDrag = performance.now();
@@ -2075,13 +2174,20 @@ Questions or requests: use the Contact Me app.
   // ---------------- Context menu ----------------
   const ctxEl = $("#ctxMenu");
   const hideCtx = () => ctxEl.classList.add("hidden");
+  let ctxPt = { x: 0, y: 0 };
   desktopEl.addEventListener("contextmenu", (e) => {
-    if (e.target.closest(".win, .taskbar, .start-menu, .tray-pop, .board-dock, .board-tab, .balloons")) return hideCtx();
+    const fit = e.target.closest(".win .fitem[data-open]"), inFolder = fit && isFolder(fit.closest(".win").dataset.key);
+    if (!inFolder && e.target.closest(".win, .taskbar, .start-menu, .tray-pop, .board-dock, .board-tab, .look-switch, .balloons")) return hideCtx();
     e.preventDefault();
-    const icon = e.target.closest(".dicon");
-    ctxEl.innerHTML = icon
-      ? `<div data-c="open" data-id="${icon.dataset.id}"><b>Open</b></div><hr><div data-c="arrange">Arrange Icons</div>`
-      : `<div data-c="arrange">Arrange Icons</div><div data-c="refresh">Refresh</div><hr><div data-c="notepad">New Text Document</div><div data-c="cmd">Open Command Prompt</div><div data-c="games">Games</div><hr><div data-c="reset">Reset Desktop</div><div data-c="display">Properties</div>`;
+    const icon = inFolder ? null : e.target.closest(".dicon");
+    ctxPt = { x: e.clientX, y: e.clientY };
+    if (icon && !icon.classList.contains("sel")) selectIcons([icon]);
+    const del = (id) => (FIXED.includes(id) ? "" : `<div data-c="delete" data-id="${id}">Delete</div>`);
+    ctxEl.innerHTML = inFolder
+      ? `<div data-c="open" data-id="${fit.dataset.open}"><b>Open</b></div><hr><div data-c="takeout" data-id="${fit.dataset.open}" data-f="${fit.closest(".win").dataset.key}">Move to Desktop</div>${del(fit.dataset.open)}`
+      : icon
+      ? `<div data-c="open" data-id="${icon.dataset.id}"><b>Open</b></div>${isFolder(icon.dataset.id) ? `<div data-c="rename" data-id="${icon.dataset.id}">Rename</div>` : ""}<hr>${del(icon.dataset.id)}<div data-c="arrange">Arrange Icons</div>`
+      : `<div data-c="arrange">Arrange Icons</div><div data-c="refresh">Refresh</div><hr><div data-c="newfolder">New Folder</div><div data-c="notepad">New Text Document</div><div data-c="cmd">Open Command Prompt</div><div data-c="games">Games</div><hr><div data-c="reset">Reset Desktop</div><div data-c="display">Properties</div>`;
     ctxEl.classList.remove("hidden");
     ctxEl.style.left = Math.max(0, Math.min(e.clientX, innerWidth - ctxEl.offsetWidth - 4)) + "px";
     ctxEl.style.top = Math.max(0, Math.min(e.clientY, innerHeight - 30 - ctxEl.offsetHeight - 4)) + "px";
@@ -2092,6 +2198,16 @@ Questions or requests: use the Contact Me app.
     if (c === "arrange") layoutIcons(true);
     if (c === "reset") askReset();
     if (c === "open") openApp(t.dataset.id);
+    if (c === "rename") renameFolder(t.dataset.id);
+    if (c === "delete") {
+      const sel = iconEls.filter((x) => x.classList.contains("sel")).map((x) => x.dataset.id);
+      moveToTrash(sel.includes(t.dataset.id) ? sel : [t.dataset.id]);
+    }
+    if (c === "takeout") addToDesktop(t.dataset.id, ctxPt.x, ctxPt.y);
+    if (c === "newfolder") {
+      const fid = createFolder([], { c: Math.max(0, Math.min(cols() - 1, Math.round((ctxPt.x - PAD - 40) / CELL_W))), r: Math.max(0, Math.min(rows() - 1, Math.round((ctxPt.y - PAD - 40) / CELL_H))) });
+      renameFolder(fid);
+    }
     if (["notepad", "cmd", "games", "display"].includes(c)) openApp(c);
   });
 

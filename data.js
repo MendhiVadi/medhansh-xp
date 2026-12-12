@@ -21,8 +21,8 @@ window.PROFILE = {
   highlights: [
     { v: "B.Tech CS", l: "VIT Bhopal, 2025 - 2029", href: "https://www.linkedin.com/in/medhansh-khattar-635271366" },
     { v: "Yap-less", l: "Founder & CEO", href: "https://yaples.in" },
-    { v: "Research paper", href: "https://www.overleaf.com/project/6abdfffdb8bbda3baf847d10" },
-    { v: "SamVitya'26 Ticketing System", href: "https://samvitya.ticketing-web.workers.dev/" }
+    { v: "Research paper", l: "Autonomous driving, unpublished", href: "https://www.overleaf.com/project/6abdfffdb8bbda3baf847d10" },
+    { v: "SamVitya'26", l: "Event ticketing system", href: "https://samvitya.ticketing-web.workers.dev/" }
   ],
   focus: ["Machine & deep learning", "Computer vision", "Autonomous driving agents", "Data analysis & visualization", "Secure full-stack apps"],
   education: [

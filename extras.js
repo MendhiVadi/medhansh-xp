@@ -495,7 +495,7 @@
       { label: "View", items: () => [{ label: "Bars and Waves: Bars", check: mode === "bars", act: () => (mode = "bars") }, { label: "Bars and Waves: Scope", check: mode === "scope", act: () => (mode = "scope") }] },
       { label: "Play", items: () => [{ label: playing ? "Pause" : "Play", act: play }, { label: "Stop", act: stop }, "-", { label: "Previous", act: prev }, { label: "Next", act: () => go(cur + 1) }, "-",
         { label: "Shuffle", check: shuffle, act: () => { shuffle = !shuffle; paintBtns(); } }, { label: "Repeat", check: repeat, act: () => { repeat = !repeat; paintBtns(); } }] },
-      { label: "Help", items: [{ label: "About Windows Media Player", act: () => ctx.sys?.msg?.("Windows Media Player", "The built-in music is generated live in your browser with WebAudio.<br>Add your own songs with File > Open, + Add music, or by dropping them on the window. " + PRIVACY + saveNote) }] },
+      { label: "Help", items: [{ label: "About Windows Media Player", act: () => ctx.sys?.msg?.("Windows Media Player", "The built-in music is generated live in your browser with Web Audio.<br>Add your own songs with File > Open, + Add music, or by dropping them on the window. " + PRIVACY + saveNote) }] },
     ]);
     listen(ctx, window, "keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "o" && ctx.isActive?.()) { e.preventDefault(); openFiles(); } });
     ctx.onClose(() => {

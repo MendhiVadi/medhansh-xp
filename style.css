@@ -67,6 +67,14 @@ button { font: inherit; }
 .desktop { position: fixed; inset: 0; overflow: hidden; contain: strict; }
 /* Wallpapers (pure CSS so nothing extra downloads); used by the desktop and the Display Properties previews */
 .wp-bliss { background: #3a6ea5 url("pictures/bliss.jpg") center / cover no-repeat; }
+/* the "modern" look draws Bliss in CSS; "retro" keeps the photograph above */
+[data-look="modern"] .wp-bliss { background:
+    radial-gradient(ellipse 140% 55% at 30% 100%, #4c9b2d 0 50%, transparent 51%),
+    radial-gradient(ellipse 120% 60% at 85% 108%, #3f8c22 0 50%, transparent 51%),
+    radial-gradient(ellipse 50% 14% at 22% 30%, rgba(255,255,255,.75), transparent 70%),
+    radial-gradient(ellipse 35% 10% at 70% 22%, rgba(255,255,255,.6), transparent 70%),
+    radial-gradient(ellipse 25% 8% at 55% 40%, rgba(255,255,255,.45), transparent 70%),
+    linear-gradient(#1c5fd8, #4f95ea 45%, #a9d0f5 70%, #7cc55a 71%); }
 .wp-azul { background:
     radial-gradient(ellipse 80% 40% at 70% 70%, rgba(120,200,255,.55), transparent 60%),
     radial-gradient(ellipse 60% 30% at 20% 30%, rgba(255,255,255,.25), transparent 60%),
@@ -681,7 +689,7 @@ button { font: inherit; }
   .icons.phone .dicon:active svg { transform: scale(.92); }
 }
 
-@media (max-width: 640px) { .icons.phone::after { content: ""; display: block; height: calc(var(--rows, 4) * 100px + 16px); } } /* 100px rows: a two-line label makes an icon 99px tall */
+@media (max-width: 640px) { .icons.phone::after { content: ""; display: block; height: calc(var(--rows, 4) * 100px + 48px); } } /* 100px rows: a two-line label makes an icon 99px tall */
 
 .msn { position: relative; }
 .emopick { position: absolute; right: 8px; bottom: 74px; display: grid; grid-template-columns: repeat(5, 30px); gap: 2px; padding: 4px; background: #fff; border: 1px solid #7f9db9; box-shadow: 2px 2px 6px rgba(0,0,0,.3); z-index: 2; }
@@ -707,7 +715,11 @@ button { font: inherit; }
 }
 
 /* ---------- message board dock (right side of the desktop) ---------- */
-.board-dock { position: absolute; top: 8px; right: 8px; bottom: 38px; width: 284px; z-index: 2; display: flex; flex-direction: column; background: rgba(236,233,216,.94); border: 1px solid #0831d9; border-radius: 8px 8px 4px 4px; box-shadow: 2px 2px 10px rgba(0,0,0,.35); overflow: hidden; }
+.look-switch { position: absolute; top: 8px; right: 8px; z-index: 2; display: flex; border: 1px solid #0831d9; border-radius: 6px; overflow: hidden; box-shadow: 1px 1px 6px rgba(0,0,0,.35); }
+.look-switch button { border: 0; padding: 4px 12px; font: bold 11px Tahoma, sans-serif; background: #ece9d8; color: #000; cursor: var(--cur); }
+.look-switch button[aria-pressed="true"] { background: linear-gradient(#5a9cff, #2463e4); color: #fff; }
+.look-switch button:focus-visible { outline: 2px dotted currentColor; outline-offset: -4px; }
+.board-dock { position: absolute; top: 40px; right: 8px; bottom: 38px; width: 284px; z-index: 2; display: flex; flex-direction: column; background: rgba(236,233,216,.94); border: 1px solid #0831d9; border-radius: 8px 8px 4px 4px; box-shadow: 2px 2px 10px rgba(0,0,0,.35); overflow: hidden; }
 .board-dock.hidden, .board-tab.hidden { display: none; }
 @media (max-width: 900px) { .board-dock, .board-tab { display: none !important; } }
 .mb-head { display: flex; align-items: center; gap: 6px; height: 26px; padding: 0 4px 0 8px; color: #fff; font: bold 12px Trebuchet MS, Tahoma, sans-serif; background: linear-gradient(#0997ff, #0053ee 8%, #0050ee 40%, #06f 88%, #003dd7); }
@@ -969,3 +981,4 @@ html.busy, html.busy * { cursor: var(--cur-busy) !important; }
 .about-chips span { background: #e8f0fc; border: 1px solid #b9ccee; color: #0a3f9a; border-radius: 10px; padding: 2px 7px; font-size: 11px; white-space: nowrap; }
 .yap-emoji { font-size: 13px; text-decoration: none; margin-left: 2px; }
 a.yap-emoji:hover { filter: brightness(1.15); }
+.tp-box a.yap-emoji { display: inline; }
