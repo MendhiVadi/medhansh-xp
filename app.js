@@ -630,7 +630,7 @@
     inner.innerHTML = `<div class="explorer">
       ${taskPane([
         ["Quick Links", appLink("resume", "View my resume") + appLink("projects", "Browse my projects") + appLink("contact", "Send me a message")],
-        ["Elsewhere", yap() + ext(links.github, "GitHub", "github") + ext(links.linkedin, "LinkedIn", "linkedin") + ext(links.instagram, "Instagram", "instagram") + ext(links.twitter, "X / Twitter", "x") + ext(links.website, "Website", "globe") || "<span class='muted'>Links coming soon</span>"],
+        ["Elsewhere", `<span>${yap()}</span>` + ext(links.github, "GitHub", "github") + ext(links.linkedin, "LinkedIn", "linkedin") + ext(links.instagram, "Instagram", "instagram") + ext(links.twitter, "X / Twitter", "x") + ext(links.website, "Website", "globe") || "<span class='muted'>Links coming soon</span>"],
       ])}
       <div class="ex-main doc">
         <div class="about-head">${avatar()}
